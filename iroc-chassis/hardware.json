@@ -1,0 +1,31 @@
+{
+  "assumptions": "Unmeasured example motor/friction values and component mass split. Calibrate at the actual supply voltage; these are not manufacturer-verified performance specifications. The corrected 187 g payload includes motors, wheels and electronics, and includes four estimated 1 g M3 nylon 25 mm hex standoffs, and excludes other unmodeled wiring/fasteners. Standoff masses are conservative placeholders to be weighed; brass substitutions require recalculation. One TB6612 board is fitted; the second purchased unit is a spare. Channel A feeds the two left motors and channel B the two right motors. Driver current limits are not simulated.",
+  "plastic_density_g_cm3": 1.24,
+  "payload_mass_g": 187.0,
+  "component_masses_g": {
+    "battery": 60.0,
+    "pi4": 46.0,
+    "buck": 14.0,
+    "camera": 5.0,
+    "motor_-1_-1": 9.0,
+    "motor_-1_1": 9.0,
+    "motor_1_-1": 9.0,
+    "motor_1_1": 9.0,
+    "wheel_-1_-1": 5.0,
+    "wheel_-1_1": 5.0,
+    "wheel_1_-1": 5.0,
+    "wheel_1_1": 5.0,
+    "driver_center": 2.0,
+    "standoff_-1_-1": 1.0,
+    "standoff_-1_1": 1.0,
+    "standoff_1_-1": 1.0,
+    "standoff_1_1": 1.0
+  },
+  "motor_count": 4,
+  "motor_no_load_rpm": 300.0,
+  "motor_stall_torque_nm": 0.02,
+  "drivetrain_efficiency": 0.75,
+  "longitudinal_friction": 0.8,
+  "lateral_friction": 0.6,
+  "rolling_resistance": 0.03
+}
