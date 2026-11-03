@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autonomous-driving-car"
+version = "0.1.0"
+description = "Local differential-drive simulator and OpenCV behavior tree controller"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24,<3", "opencv-python>=4.8,<5"]
+
+[project.optional-dependencies]
+hardware = ["gpiozero>=2,<3"]
+
+[project.scripts]
+autocar = "autocar.app:main"
+
+[tool.setuptools.packages.find]
+include = ["autocar*"]
