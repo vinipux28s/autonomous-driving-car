@@ -1,0 +1,18 @@
+{
+  "window_opened": true,
+  "pause": true,
+  "red_stop": true,
+  "green_resume": true,
+  "barrier_stop": true,
+  "barrier_resume": true,
+  "reset": true,
+  "exit_code": 0,
+  "timing": {
+    "frames": 121,
+    "wall_seconds": 2.786,
+    "loop_seconds": 2.634,
+    "presented_frames": 158,
+    "presentation_fps": 59.99,
+    "behavior": "PID lane follower"
+  }
+}

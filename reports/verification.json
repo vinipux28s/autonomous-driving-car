@@ -1,0 +1,83 @@
+{
+  "passed": true,
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.0",
+    "opencv": "4.13.0"
+  },
+  "cases": {
+    "track_navigation": {
+      "distance_m": 8.0003,
+      "max_center_offset_m": 0.00749,
+      "all_wheels_inside": true,
+      "states": {
+        "PID lane follower": 3000
+      },
+      "passed": true
+    },
+    "gap_15cm": {
+      "distance_m": 1.2801,
+      "max_center_offset_m": 0.00424,
+      "all_wheels_inside": true,
+      "states": {
+        "PID lane follower": 441,
+        "Missing lane hold": 39
+      },
+      "gap_m": 0.15,
+      "reacquired": true,
+      "hold_moving": true,
+      "hold_constant": true,
+      "passed": true
+    },
+    "default_course_20cm_gap": {
+      "distance_m": 8.0002,
+      "max_center_offset_m": 0.01709,
+      "all_wheels_inside": true,
+      "states": {
+        "PID lane follower": 2891,
+        "Missing lane hold": 109
+      },
+      "passed": true
+    },
+    "red_light": {
+      "stopped": true,
+      "held": true,
+      "front_before_boundary": true,
+      "stop_x_m": 0.85,
+      "boundary_x_m": 1.74,
+      "resumed": true,
+      "passed": true
+    },
+    "barrier": {
+      "stopped": true,
+      "held": true,
+      "front_before_boundary": true,
+      "stop_x_m": 1.3514,
+      "boundary_x_m": 1.55,
+      "resumed": true,
+      "passed": true
+    },
+    "pedestrian": {
+      "stopped": true,
+      "held": true,
+      "front_before_boundary": true,
+      "stop_x_m": 1.3514,
+      "boundary_x_m": 1.55,
+      "resumed": true,
+      "passed": true
+    },
+    "render_budget": {
+      "frames": 300,
+      "mean_fps_capacity": 94.0,
+      "p95_frame_ms": 12.932,
+      "budget_ms": 16.667,
+      "passed": true,
+      "scope": "physics + camera + perception + tree + viewport composition; excludes OS window presentation"
+    }
+  },
+  "limits": [
+    "Raspberry Pi 4 throughput and physical motor/camera operation require on-device verification.",
+    "Synthetic toy pedestrian classification uses blue silhouette contours; arbitrary pedestrians require calibrated templates or a local detector.",
+    "Wheel checks measure contact point centers; tire width and chassis slip are not modeled."
+  ]
+}

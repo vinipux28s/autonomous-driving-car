@@ -1,0 +1,92 @@
+{
+  "passed": false,
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.0",
+    "opencv": "4.14.0"
+  },
+  "cases": {
+    "track_navigation": {
+      "duration_s": 50,
+      "distance_m": 8.0003,
+      "max_center_offset_m": 0.00749,
+      "all_wheels_inside": true,
+      "states": {
+        "PID lane follower": 3000
+      },
+      "gap_reacquisitions": 0,
+      "maintained_progress": true,
+      "passed": true
+    },
+    "gap_15cm": {
+      "duration_s": 8,
+      "distance_m": 1.2802,
+      "max_center_offset_m": 0.00435,
+      "all_wheels_inside": true,
+      "states": {
+        "PID lane follower": 406,
+        "Missing lane hold": 74
+      },
+      "gap_reacquisitions": 1,
+      "maintained_progress": true,
+      "gap_m": 0.15,
+      "reacquired": true,
+      "hold_moving": true,
+      "hold_constant": true,
+      "passed": true
+    },
+    "default_course_20cm_gap": {
+      "duration_s": 160,
+      "distance_m": 25.6008,
+      "max_center_offset_m": 0.00755,
+      "all_wheels_inside": true,
+      "states": {
+        "PID lane follower": 9222,
+        "Missing lane hold": 378
+      },
+      "gap_reacquisitions": 4,
+      "maintained_progress": true,
+      "passed": true
+    },
+    "red_light": {
+      "stopped": true,
+      "held": true,
+      "front_before_boundary": true,
+      "stop_x_m": 0.85,
+      "boundary_x_m": 1.74,
+      "resumed": true,
+      "passed": true
+    },
+    "barrier": {
+      "stopped": true,
+      "held": true,
+      "front_before_boundary": true,
+      "stop_x_m": 1.3514,
+      "boundary_x_m": 1.55,
+      "resumed": true,
+      "passed": true
+    },
+    "pedestrian": {
+      "stopped": true,
+      "held": true,
+      "front_before_boundary": true,
+      "stop_x_m": 1.3514,
+      "boundary_x_m": 1.55,
+      "resumed": true,
+      "passed": true
+    },
+    "render_budget": {
+      "frames": 300,
+      "mean_fps_capacity": 32.7,
+      "p95_frame_ms": 39.254,
+      "budget_ms": 16.667,
+      "passed": false,
+      "scope": "physics + camera + perception + tree + viewport composition; excludes OS window presentation"
+    }
+  },
+  "limits": [
+    "Raspberry Pi 4 throughput and physical motor/camera operation require on-device verification.",
+    "Synthetic toy pedestrian classification uses blue silhouette contours; arbitrary pedestrians require calibrated templates or a local detector.",
+    "Wheel checks measure contact point centers; tire width and chassis slip are not modeled."
+  ]
+}
