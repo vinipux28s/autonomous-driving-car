@@ -1,216 +1,293 @@
-# IROC chassis workspace
+# Practical chassis test prototype
 
-Windows OpenSCAD geometry and a local mesh/physics validation pipeline, isolated
-from the vehicle controller. Python 3.10+ and OpenSCAD 2021.01+ are required.
+Revision `practical-prototype-2`, 23 November 2026. This replaces the physically
+unsuitable optimized chassis. The old sources and optimization history remain in
+`builds/`; [earlier documentation](docs/legacy-chassis.md) is historical.
 
-```powershell
-cd C:\Users\viniw\dev\projects\autonomous-driving-car\iroc-chassis
+This is a **fit-and-load prototype**, with actual CAD exports and digital checks.
+Photo estimates are not measurements. Print the small samples before committing
+to both decks. Physical fit, stiffness, temperature and driving remain untested.
+
+## Layout and changes
+
+| Item | Test design |
+| --- | --- |
+| Overall nominal vehicle | 149 mm wide × 176 mm long × approximately 117 mm high |
+| Lower/upper deck | 104 × 176 mm, 4 mm sections; 8 mm perimeter rails, raised upper ribs |
+| Clearance | 8 mm nominal to lowest fitted non-wheel hardware/plastic; accept only ≥6 mm loaded |
+| Wheelbase / wheel-centre track | 130 / 130 mm; existing nominal 43 × 19 mm tires |
+| Deck separation | 35 mm clear, using four purchased spacers |
+| Battery candidate envelope | 95 transverse × 80 fore/aft × 25 high, on continuous lower floor |
+| Battery retention | Fixed locating lips and two recessed 300 × 3 mm zip ties; no gate |
+| Motor retention | Raised bed, side locators, front/rear stops, removable screw cap, two independent tie tunnels |
+| Converter | Removable 86 × 62 mm carrier, nominal 70 × 50 mm board, 8 mm underside spacer gap |
+| Holeless driver | Edge-supported removable carrier and open screw retainer, free header space |
+| Pi | Pi 5 on four 6 mm printed supports; representative cooler and GPIO header |
+| Camera | Separate mast, pivot carrier, initial 25° downward tilt |
+
+Coordinates: X width, +Y forward, Z=0 nominal tire contact. Lower deck is Z=8–12;
+upper deck Z=47–51. Battery occupies Z=12–37. Four side lips and fore/aft ribs
+locate the whole holder. Two 300 × 3 mm zip ties use end slots and 1.2 mm-deep
+underside grooves: the lower runs sit above Z=8, leaving 2.8 mm floor over the
+grooves. Tighten the ties against the holder; keep their heads away from wiring.
+Cut the two ties for removal. There is no removable gate or gate hardware.
+A quick side-withdrawal requirement no longer governs this revision.
+
+The original 120 mm width assumption conflicted with the current category rules.
+The accepted official allowance is **18 × 20 × 25 cm** (unlabeled axes); this test
+stays below 180 mm on every axis. [Local rules archive](../rules/iro-vienna-2026-27/index.html)
+contains official source links, provenance, offline text and locally generated
+PDF reading copies. Check updates before competition.
+
+## Evidence and dimensions that still need fitting
+
+The seven photos in `/home/vinipux28/Downloads/kolichka` show a rigid 18650 holder,
+a broad CC/CV converter with underside solder/resistor protrusions, and a red
+holeless driver with vertical headers. The holder appears roughly 90 × 70–75 ×
+18–22 mm; the larger 95 × 80 × 25 candidate is a fit hypothesis. Perspective and
+uncalibrated phone measurements prevent guaranteed dimensions. The user now specifies three cells in series: 11.1 V nominal and 12.6 V fully charged. The preview deliberately treats the holder as a single block. Actual cell current capability and protection remain unverified.
+
+Converter footprint, actual hole pitches and tallest underside protrusion must
+be checked against the carrier before printing the decks. X slots accept an
+initial 60 mm hole pitch; Y starts at 40 mm and is parametrized. Current guarded
+pitch range is X=40–62 and Y=28–44 mm; this is not a guarantee that every board in
+that range fits its component layout. Use 7 mm OD washers across the 3.5 mm slots.
+The 8 mm gap clears the modeled 4 mm protrusion without contact. Do not place
+conductive protrusions against hardware or plastic.
+
+The driver retainer overlaps only the short PCB edges; its central pads contact the short edges, with offset arms outside the full eight-pin headers. Check actual solder, components, wires
+and edge bearing surfaces before tightening. Carrier dimensions must follow the
+actual PCB if the nominal 20.32 mm square is inaccurate.
+
+Motor body/shaft and wheel-hub dimensions remain nominal. Wheel attachment is accepted by the user and is not redesigned. The wheel-side stop now has a 7 mm U-shaped relief open at the top, allowing the body/shaft to drop vertically into the cradle with the cap removed. The exported geometry is checked against a 5 mm rotating/insertion envelope; fit the actual bearing boss on the coupon. Nominal stop-to-tire
+clearance is 1.5 mm per side. Clamp ears have a tightening gap; snug them evenly
+until the motor body is captured. Each motor has two real 3.6 × 3.0 mm
+through-tunnels under its bed for 2.5–3.0 mm-wide ties; these are cut through the
+complete lower-deck union. Tie width must fit the printed sample.
+Ties contact the motor crown because sidewalls
+end approximately 6 mm below it. Clamp retention is not yet load-tested.
+
+## Fit samples and printing
+
+Exported STLs preserve assembly coordinates for mass calculations. **They are
+not prearranged on the print bed.** Translate each to the bed and orient it:
+
+| STL | Quantity | Orientation / purpose |
+| --- | ---: | --- |
+| `motor_fit_base` | 1 first | Flat underside; actual motor bed, stops, tie bridges, bolt/nut pockets |
+| `motor_fit_cap` | 1 first | Flat cap roof down; test actual motor and two ties |
+| `battery_fit_gauge` | 1 first | Flat ring, 96 × 81 mm opening for the 95 × 80 candidate footprint |
+| `bottom_plate` | 1 | Flat underside down |
+| `top_plate` | 1 | Flat underside down, ribs upward |
+| `motor_caps` | 1 file = 4 caps | Separate/arrange four bodies, flat roofs down |
+| `buck_carrier` | 1 | Flat base down; test board/spacers before decks |
+| `driver_carrier`, `driver_retainer` | 1 each | Flat bases down; test actual board/headers before decks |
+| `camera_mast` | 1 | Lay its broad rear face flat; inspect foot/bolt-hole supports |
+| `camera_carrier` | 1 | Undo its 25° assembly tilt, then lay broad back face flat; inspect pivot supports |
+
+The battery gauge checks footprint only; it cannot confirm holder height, wires,
+tie path or removal clearance. Fit samples must use the same material,
+printer, extrusion calibration and orientation as the corresponding final parts.
+
+Starting process: PETG, 0.4 mm nozzle, 0.20 mm layers, five perimeter walls, six
+solid top/bottom layers, 35% gyroid infill. Use solid modifiers at motor seats,
+nut pockets, screw bosses and clamp roofs. These are proposed settings, not
+validated strength values. Use the filament maker's temperature/cooling profile.
+Inspect the 3.6 mm tie bridges on the motor sample; reject sag that blocks ties.
+Do not drill away a locating wall to force a fit. Change the corresponding
+parameter and re-export if actual hardware differs. Do not rely on screw torque
+to flatten a warped deck.
+
+## Fasteners and assembly
+
+The **driver carrier** is the support under the TB6612 circuit board; its two
+M2×15 screws attach it to the upper deck. The **driver retainer** is the small
+edge clamp above that board; its two M2×12 screws prevent the holeless PCB
+lifting out. Neither part holds a wheel motor. Each **motor cap** clamps one
+N20 into its chassis-integrated cradle with two M3×20 screws and two additional
+ties. There is one cap per motor, with no separate motor carrier or retainer.
+
+The small terminal-side corner stops close the remaining axial escape direction
+of the motor. Keep these alongside the wheel-side stop and two side locators;
+three walls plus a top cap alone would leave retention in the open direction
+relying on friction. The rear stops leave the electrical terminals exposed.
+Actual slip/preload still requires the fit and load tests below.
+
+Proposed hardware below assumes conventional metric nuts. Check actual head,
+nut and thread dimensions on the coupons. Lengths are measured under the head.
+Use flat washers where described and tighten against real bearing surfaces.
+No screw or tie tail may project below Z=8 in the nominal assembly.
+
+| Use | Hardware |
+| --- | --- |
+| Deck spacing | 4 × 35 mm M3 female/female nylon spacers; 8 × M3×8 screws |
+| Motor caps | 8 × M3×20 screws, 8 × M3 nuts; 8 ties, 2.5–3.0 mm wide |
+| Battery retention | 2 × 300 mm long, 3 mm wide zip ties; no gate screws |
+| Converter carrier to deck | 4 × M3×16 screws/nuts |
+| Converter to carrier | 4 × 8 mm M3 female/female spacers, 8 × M3×6 screws; 4 × 7 mm OD washers under the slots |
+| Driver carrier to deck | 2 × M2×15 screws/nuts |
+| Driver retainer | 2 × M2×12 screws and captive nuts |
+| Pi to printed supports | 4 × M2.5×16 screws/nuts |
+| Camera mast to deck | 2 × M3×16 screws/nuts |
+| Camera pivot | 1 × M3×45 screw, nut and suitable thin washers |
+| Camera PCB | 4 × M2×10 screws/nuts; check lens-side component access |
+
+Deck lower screws require heads no larger than 6 mm diameter × 2.4 mm height.
+They seat inside 2.5 mm deep recesses, leaving 1.5 mm deck material. Each lower
+M3×8 penetrates its spacer about 6.5 mm: purchase sufficient female thread depth
+or select a shorter screw after checking engagement. Upper penetration is 4 mm.
+
+Motor nuts must seat **against the roof of their 5.1 mm pockets**, not flush with
+the underside. Hold each nut up while starting the cap screw; the M3×20 then
+engages it without projecting below the floor. Test on the sample.
+
+Converter spacers must be threaded female/female, not plain sleeves. The lower
+M3×6 engages approximately 3 mm minus washer thickness. Lower head plus washer
+must total ≤2.9 mm to fit the 3 mm deck/carrier gap (head ≤2.4, washer ≤0.5 mm).
+The spacer attaches to the carrier first; then fasten the carrier to the deck.
+Upper M3×6 has approximately 4.4 mm engagement through the 1.6 mm board. All
+nominal spacers must accept these thread depths without bottoming out.
+
+Assemble/fit the motors, spacers, locating lips and battery ties on the lower deck first. Check
+all four wheels freely rotate, then install the upper deck and carriers. Keep
+motor terminals accessible behind the stops. Route ties through the enclosed
+passages above the floor; trim/position heads and tails above the floor and away
+from tires. Battery ties go over the holder and through the recessed underside paths; no tie material may protrude beneath the lower surface. Secure harnesses
+to the frame so unplugging the holder does not pull the driver or converter.
+
+## Physical acceptance checks — pending
+
+These are proposed prototype acceptance criteria, not claims of completed tests
+or competition requirements. Record dimensions, photos and results before a full
+print or driving release.
+
+1. Fit actual motor, cap, nut and two ties to the sample. The body must sit flat,
+   terminals and shaft stay free, and both axial stops must locate the body.
+   Apply a measured 5 N to the body in each horizontal direction without loading
+   the shaft; reject detectable free play or more than 0.2 mm permanent movement.
+   This is an initial handling check, not a substitute for measured drive loads.
+2. Fit the complete holder to the footprint gauge; measure its height with leads
+   and ties. Trial the converter and driver carriers with connected wiring.
+   Verify standoff electrical clearance and edge-only driver retention.
+3. After assembly, weigh the actual vehicle and update `hardware.json`. On a flat
+   surface with the real battery, a 6 mm gauge must pass below all non-wheel
+   parts, screws and restraints. Roll manually over a 3.3 mm seam and a 2.2°
+   transition without grounding, tire rubbing or wheel unloading. These values
+   cover the rule's stated 3 mm/2° plus 10% tolerances in a simple bench test.
+4. Fit the holder against the fixed lips and tighten two ties. Confirm both lower
+   runs are wholly inside their recesses and heads do not rub wiring. Cut the ties
+   for removal; inspect holder insulation and replace ties each time.
+5. Load with actual hardware, lift by intended frame handling points and compare
+   deck shape before/after. Reject cracks, loose nuts or permanent deformation;
+   record loaded deflection. Repeat motor restraint checks after 24 hours to
+   detect clamp relaxation. No calculated stiffness limit has been established.
+6. Progress from wheels-off-floor electrical checks to slow rolling turns. Check
+   current, converter/driver temperature, screw retention and tire clearance.
+   Run at least a full competition-duration trial before release. Do not hold a
+   stalled motor. Electrical protection and two-motors-per-driver-channel current
+   compatibility still need verification with the actual motors and voltage.
+
+The inherited unmeasured torque/friction model predicts that stationary pivoting
+may exceed available yaw torque. Start with rolling turns and verify the real
+motors; this chassis is not certified to pivot. The solid-PETG estimate is roughly
+208 g plastic / 621 g complete at the assumed 220 g battery mass; 35% infill is
+not the same as 35% of solid mass. The slicer and actual scale must settle this.
+The previous 25 mm CoM, 75 g plastic and 0.60–0.85 wheelbase/track goals are no
+longer hard acceptance limits; diagnostic warnings remain visible.
+
+## Realistic preview harness and floating text
+
+Open `chassis.scad` and press F5. `show_wiring=true` displays the complete harness;
+`show_labels=true` displays literal floating component names with short anchor pointers.
+Labels and their pointers use fixed model coordinates and rotate together with
+the chassis. Camera movement needs no F5 refresh or projection setting. Text
+has a fixed orientation (`label_rotation`); like other 3D objects it can become
+edge-on, viewed from behind, or hidden by parts at some angles. Optional
+`show_keepouts=true` displays transparent connector clearances. Wiring and text
+are preview-only and never enter printable STLs. `render_mode="wiring_only"`
+shows the hardware and harness without decks; `lower_assembly` shows the revised
+battery ties and motor retention. Existing oriented exports must be regenerated
+for the changed bottom plate, motor coupon and driver retainer.
+
+`wiring.scad` is the single source of the preview routes and exported netlist.
+Each wire has two electrical endpoints, a net name, insulation diameter, color,
+and rounded route. Diameters are planning values (power 2.2 mm OD, Pi branches
+1.8 mm, motors 1.5 mm, controls 1.0 mm), not certified conductor/contact ratings.
+The model includes an enclosed inline rocker, insulated positive/GND star
+splices, four motor-output branch splices, header plugs, power and control
+wires, and a flexible 22-to-15-pin camera ribbon. The red disconnect placeholder
+has been removed. Switch, splice and plug positions are candidate envelopes;
+actual component dimensions, strain relief and cable tie-downs require fitting.
+
+The converter input wires pass through the carrier's centre window, then turn
+outward below the PCB. Motor branch leads run above the holder through the gap
+under the upper deck; none passes through the battery or a tire. Left motors
+are parallel on A, right motors on B, with mirrored terminal polarity. Output
+returns AO2/BO2 are motor outputs and are NOT connected to common ground.
+
+| Connection | Preview assignment |
+| --- | --- |
+| Battery positive | Inline switch → positive star → XL4015 IN+ and driver VM |
+| Battery negative | GND star → XL4015 IN−, driver GND, Pi GND |
+| XL4015 OUT− | GND star; converter is non-isolated |
+| XL4015 OUT+ | Two 5 V header contacts, physical Pi pins 2 and 4 |
+| Pi power return | Physical GND pins 6 and 9 back to GND star |
+| Driver VCC | Pi 3.3 V, physical pin 1 |
+| AIN1 / AIN2 / PWMA | BCM 5 / 6 / 12; physical pins 29 / 31 / 32 |
+| BIN1 / BIN2 / PWMB | BCM 21 / 26 / 13; physical pins 40 / 37 / 33 |
+| STBY | BCM 22, physical pin 15 |
+| Camera | Pi 5 22-pin camera port → 15-pin IMX219 ribbon |
+
+The GPIO assignments reuse selected existing front-left/front-right pins, but
+are a **proposed one-driver harness map**. Runtime code remains on its old two-
+driver mapping at the user's request. Verify physical pin orientation and the
+actual breakout silkscreen: the chip number does not establish a breakout's
+header order. Header/terminal coordinates are parametrized preview hypotheses.
+
+The user selected a 3S pack feeding VM directly, an XL4015 adjusted to 5.0–5.1 V
+for Pi 5, an approximately 50% motor PWM cap, 150–250 ms soft-start, 200–300 ms
+reversal pause and 15–20 kHz PWM as intended later controller behavior. No firmware
+was changed. No braking/coasting change was made. These measures do not prove
+current safety: at 20 kHz the period is 50 microseconds and ON time at 50% duty
+is 25 microseconds. Inductance, winding resistance, stalled load and actual PWM
+waveform determine current; paired-motor current/temperature tests remain pending.
+The representative Pi 5 cooler/ports are approximate; verify the chosen accessory.
+
+## Digital validation and reproducibility
+
+Python 3.10+ and OpenSCAD 2021.01+ are required. From this directory:
+
+```sh
 python -m pip install -r requirements.txt
 python scripts/validate_chassis.py
+python -m unittest discover -s scripts -p 'test_*.py' -v
 ```
 
-OpenSCAD is found on PATH or at `C:\Program Files\OpenSCAD\openscad.exe`.
-Install it with `winget install --id OpenSCAD.OpenSCAD -e` if absent.
-The runner prefers the adjacent `openscad.com` console wrapper on Windows,
-as recommended by the [OpenSCAD CLI manual](https://files.openscad.org/documentation/manual/Using_OpenSCAD_in_a_command_line_environment.html).
-PNG export needs a working Windows OpenGL driver, but no GUI interaction.
+Windows OpenSCAD can be supplied using `--openscad` if absent from PATH. Rendering
+needs a working OpenGL display. The runner snapshots source and configuration,
+exports eight STL groups (eleven physical parts), three fit samples, and six views,
+then records mesh integrity, connected pieces, nominal bounds and selected
+clearance samples. The checks include fixed battery lips and recessed tie paths, vertical motor/shaft insertion, consistent M2 driver fasteners, complete logical harness connections, and insulation/ribbon samples against printed parts and tires.
 
-```powershell
-# Optional executable override or isolated experiment output:
-python scripts/validate_chassis.py --openscad "C:\Program Files\OpenSCAD\openscad.exe"
-python scripts/validate_chassis.py --builds-dir "$env:TEMP\iroc-experiment"
-# Focused regression checks; no motor or GPIO access:
-python -m unittest discover -s scripts -p "test_*.py" -v
-```
+Results are in `builds/practical/history/vXYZ/` and `builds/practical/latest/`;
+legacy campaign outputs remain separate. `optimal/` retains the inherited score
+mechanism for compatibility; that score is **not** proof of practical superiority.
+Exit 0 means digital checks pass, 1 a completed check failure, 2 a tool/mesh error.
+Full STL bounds and hardware envelopes must fit 180 mm on each axis. Fit samples
+are excluded from vehicle mass. The checks sample selected regions and do not
+provide exhaustive interference, stress, fatigue, thermal or wiring analysis.
 
-## Source boundaries
-
-- `params.scad`: frozen task-supplied hardware constants. Windows read-only
-  attribute and `params.sha256` guard against accidental edits. The validator
-  never writes this file. Do not override its constants in geometry or CLI flags.
-- `chassis.scad`: editable layout and geometry. `render_mode` selects
-  `full_assembly`, `plastic_only`, `bottom_plate`, `top_plate`, or `camera_carrier`.
-  `show_labels=false` removes floating assembly tags. Hardware fit cutouts use
-  the supplied 0.3 mm allowance; real hardware mockups use nominal sizes.
-- `hardware.json`: editable, explicitly assumed motor, friction and payload
-  calibration. It never changes manufacturer dimensions. Its component masses
-  add up to the current 187 g payload, including one fitted TB6612 board
-  and four estimated 1 g nylon deck standoffs.
-- `scripts/physics_engine.py`: pure mass/kinematic calculations.
-- `scripts/validate_chassis.py`: compilation, inspection, reports and archiving.
-- `builds/`: generated local versions, excluded from Git. Source versioning uses
-  the surrounding repository; no nested Git repository is initialized.
-
-## Geometry and assembly
-
-Coordinates are millimeters: X width, +Y forward, Z up from the tire contact
-plane. Limits are 120 X x 180 Y x 140 Z, not a minimum required vehicle height.
-The decks are 77 x 176 x 3 mm with 8 mm corner radii. The lower deck starts at
-Z=2 mm; the flush battery bridges also start at Z=2 mm. The upper deck has the
-explicitly approved 25 mm clear gap above the main lower frame. `params.scad`
-retains its original 35 mm design default; `deck_gap` controls the shortened
-printed supports. The optimized wheelbase is 75 mm and wheel-center track is
-101 mm (L/W=0.7426);
-the 19 mm wheels make the overall width 120 mm. Hardware constants determine
-cradles and mounting holes.
-
-The bottom part includes four solid-bed N20 cradles with 2.4 mm sidewalls, battery
-locating lips and four strap slots, XL4015 and one central TB6612 mount, and four
-flat 8 mm standoff pads. The battery is transverse, resting on two flush
-3 mm thick bridges. The upper part has recessed 3 mm Pi supports on 7 mm wide
-bridges, a 4.5 mm perimeter, an open CSI route, and two M3 hinge ears. The carrier attaches with an M3 pivot bolt;
-the camera attaches through its four M2 holes. Pi mounting holes use the
-3.5 mm board-edge offset from the official drawing, not a centered 58 mm pattern.
-
-Part exports retain assembly coordinates to preserve mass properties. Drop and
-orient them on the slicer bed before printing; the camera carrier should be
-laid flat. Hinges and the recessed upper frame need slicer
-support/orientation planning. The 2 mm modeled ground clearance needs a physical
-track check. The cradles use separate zip ties, the battery uses Velcro, and
-fasteners/wiring are not generated parts.
-Mockups approximate boards, connectors, tires and lens envelopes; they are not
-supplier STEP models. No component collision or structural solver is included.
-Fit, ground clearance and wheel-hub engagement require a measured prototype.
-
-## Validation and history
-
-Each run reserves the next numeric `builds/history/vXYZ/` directory and compiles
-its captured sources. Existing history is never overwritten. Each complete
-version includes three part STLs, three colored assembly PNG views,
-source/config/script snapshots, logs,
-`validation.json`, `validation_report.md`, and `score.txt`. The report ends with
-an empty `## AI Changes Summary` section.
-
-`builds/latest/` gets the most recent complete evaluation, including constraint
-failures. `builds/optimal/` gets the highest unrounded score among passing builds.
-A tie retains the old optimal. Changes to constants/model/calibration are flagged
-because scores may no longer be comparable; the higher-score rule still applies.
-History retains prior results. Missing, corrupt or nonfinite baseline scores are
-treated as absent. Failed checklist items never replace an optimal build.
-
-The validator checks watertightness, winding and positive volume on every part
-STL, and checks both size and position limits. Full-vehicle bounds combine those
-mesh bounds with hardware envelopes emitted by OpenSCAD using the mockup layout
-and nominal dimensions. This avoids a slow, unnecessary Boolean union of touching
-hardware and plastic solids. The hardware bounds are not another STL integrity
-check. Negatively shifted parts cannot evade the envelope test. Text tags are excluded.
-PNG files are decoded and checked for dimensions and nonblank content.
-
-Exit codes: `0` all required checks pass; `1` complete evaluation with a failed
-constraint; `2` tool/configuration/compilation/invalid-solid error. Operational
-failures retain their partial history directory with `failure.txt` and logs,
-and preserve previous latest/optimal snapshots. A lock prevents simultaneous
-runs in the same builds folder. After a hard process crash, remove the empty
-`builds/.validation-lock/` only after confirming no validator is running.
-
-## Physics model
-
-Plastic mass uses mesh volume / 1000 x 1.24 g/cm^3 for solid PLA. Actual infill,
-material and unmodeled hardware can change mass significantly. CoM combines
-the sum of the three part mesh mass properties and payload component point masses, with positions emitted
-directly by OpenSCAD to prevent layout duplication in Python. Within-component
-mass distribution, PCB thickness and connector envelopes are approximations.
-Parts must be assembled without interpenetration; collisions are not checked.
-
-`hardware.json` starts with an assumed 300 RPM motor, 0.02 N m stall torque,
-0.75 drive efficiency and surface friction coefficients. These parameters are
-not supplied in the task; measure your selected gearing and regulated voltage.
-The 187 g payload includes the four motors, wheels, electronics and four
-estimated 1 g nylon deck standoffs.
-Only one TB6612 board is installed; the second purchased board is a spare.
-Channel A feeds both left motors and channel B both right motors. Driver current
-limits are not modeled by the existing four-motor kinematics.
-The Pi/battery/board mass split is an estimate, not a set of measured weights.
-
-Straight speed uses a linear torque-speed curve and rolling drag. Acceleration
-analytically integrates that curve with a tire traction cap. If 1 m/s is above
-the estimated terminal speed, acceleration time is `null` in JSON and
-`Unreachable` in Markdown. A 43 mm wheel at 300 RPM cannot reach 1 m/s.
-Pivot scrubbing torque is lateral_mu x mass_kg x g x wheelbase_m / 2, assuming
-four equally loaded contacts; this is a quasi-static estimate, not a tire solver.
-
-Score weights are mass 35%, CoM 40%, ratio 25%, with the exact normalization
-printed in every report. Required physics checks are Z CoM <=25 mm and
-0.60<=L/W<=0.85; L/W>1 also produces a scrubbing warning. Speed and pivot torque
-warnings do not fail those task-specified checks. All metrics describe this
-model, not a physical hardware certification.
+`params.scad` contains nominal hardware and explicit fit hypotheses. Its revision
+checksum prevents accidental edits; intentional measured changes require reviewing
+and updating `params.sha256`. `redesign-decisions.json` records the rationale and
+physical unknowns. Do not run the old optimization scripts against this revision:
+their geometry edits and old scoring objectives target the previous chassis.
 
 ## Hardware provenance
 
-All assignments requested in `params.scad` are retained exactly, including
-N20 **26.0 mm nominal body length plus 0.3 mm clearance**, excluding its shaft.
-The word "verified" in the supplied header describes the task's specification;
-independent verification of every supplied value is not established.
-
-- [Raspberry Pi official hardware documentation](https://www.raspberrypi.com/documentation/computers/sbcs.html)
-  provides the 85 x 56 mm Pi 4 outline and links its mechanical drawings.
-  The [official Pi 4 drawing](https://datasheets.raspberrypi.com/rpi4/raspberry-pi-4-mechanical-drawing.pdf)
-  gives the mounting pattern and board-edge offsets.
-- [Waveshare IMX219-120 documentation](https://www.waveshare.com/wiki/IMX219-120_Camera)
-  confirms the 25 x 24 mm PCB, four mounting holes and 120 degree diagonal FOV.
-  It does not establish the supplied 18 mm lens protrusion or all hole dimensions.
-- [Pololu's N20-form-factor family documentation](https://www.pololu.com/category/60/micro-metal-gearmotors)
-  confirms a 10 x 12 mm cross section and 3 mm D-shaft for that family, but gives
-  a 9 mm shaft and variant-dependent body lengths. It is not a manufacturer
-  specification for the unspecified GA12-N20 listing. The supplied 9.3 mm shaft
-  and 26 mm body are preserved rather than substituted from another variant.
-- No exact manufacturer listing/drawing was supplied for the SAMIORE breakout,
-  K346 wheel, XL4015 board variant, or LiPo pack. Their supplied outlines, hole
-  pitches, lens depth and pack size remain task assumptions pending measurement.
-  A chip part number alone does not establish a breakout board's mounting pattern.
-
-The hardware file is intentionally frozen despite these verification gaps.
-An intentional hardware revision must be measured/documented, have its read-only
-attribute cleared, and receive an explicitly reviewed new checksum.
-
-## Twenty-cycle optimization campaign
-
-The campaign's [summary](builds/optimization_summary.md) records all 20 design
-changes, measured scores, rejected candidates and the three most impactful
-retained improvements. Each version under `builds/history/v001` through `v020`
-contains newly generated STLs, PNGs and reports, with rationale appended only
-under `AI Changes Summary`. The earlier setup builds are preserved in the
-separate `builds/before-optimization-*` directory.
-
-`scripts/optimize_chassis.py` checkpoints completed runs in
-`builds/optimization_progress.json`. `python scripts/optimize_chassis.py 20`
-resumes an incomplete campaign; a completed checkpoint performs no additional
-validations. The driver compares each candidate with its retained parent and
-restores that parent before the next trial after a score regression. Hardware
-constants, physics code, calibration and the validator are hash-checked before
-and after each validation. The final working `chassis.scad` matches the optimal
-validated source.
-
-The [single-driver continuation](builds/optimization_single_driver_summary.md)
-records the ten additional versions v021-v030, the 183 g payload correction,
-approved 25 mm deck gap, target checks and publication recovery for v021.
-`python scripts/optimize_single_driver.py 30` resumes its separate checkpoint;
-after completion it creates no additional validation runs. The source in
-`builds/before-durability-optimal/` preserves that campaign's highest-scoring design;
-`builds/optimal/` now selects only builds meeting the new mechanical floors.
-
-## Durability campaign v031-v040
-
-The mandatory floors are a 4.5 mm upper ring, 5 mm lower rails, 7 mm Pi bridges
-with 6.5 mm boss surrounds, and unrelieved solid motor beds with 2.4 mm sidewalls.
-The battery rests at the main lower-deck surface; both ends reserve 2.5 mm for
-leads (5 mm total). Four flat 8 mm pads with 3.3 mm bores replace the printed
-vertical posts. Assemble with four purchased 25 mm M3 nylon hex standoffs, 5.5 mm
-across flats. Their estimated mass is included at 1 g each: payload is now 187 g;
-weigh the actual parts, and recalculate if substituting heavier brass hardware.
-Retention ties route outside the solid motor pedestals; there are no tunnels
-beneath the motor seats. Both main plates remain 3 mm thick.
-
-Every new validation includes mechanical geometry checks against exported STL
-samples, in addition to the original four checklist items. These checks reject
-an undersized ring/bridge/wall, missing motor-bed material, obstructed battery
-lead space or printed support post. They do not replace a load, fatigue, layer
-adhesion or physical cable-insertion test. Only builds meeting these new floors
-can replace the durability optimal; v030 remains in history and in
-`builds/before-durability-optimal` even though it scored higher.
-
-`python scripts/optimize_durable.py 40` resumes the ten-cycle checkpoint without
-repeating completed validation calls. See `builds/optimization_durable_summary.md`
-for final measurements and the physical prototype checks still required. The
-[artifact audit](builds/optimization_durable_audit.json) independently checks all
-40 archived versions without running OpenSCAD or reserving another version.
+- [Pi 5 official mechanical drawing](https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-mechanical-drawing.pdf): board outline and offset mounting pattern.
+- [Waveshare IMX219-120 documentation](https://www.waveshare.com/wiki/IMX219-120_Camera): nominal PCB outline and diagonal FOV; exact lens envelope remains assumed.
+- [Pololu micro metal gearmotors](https://www.pololu.com/category/60/micro-metal-gearmotors): cross-section/shaft family reference only; not proof of the particular GA12-N20 body length, torque or hub engagement.
+- Pack, converter variant, driver layout and underside/connector envelopes derive
+  from photographs plus nominal project values and need direct fitting. Chip
+  part numbers alone cannot establish a breakout board's mounting dimensions.

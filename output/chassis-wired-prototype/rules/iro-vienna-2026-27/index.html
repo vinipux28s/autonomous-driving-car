@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>IRO Vienna 2026/27 — local rules archive</title>
+<style>
+body { font-size: 1rem; line-height: 1.5; }
+h1 { font-size: 2rem; line-height: 1.2; }
+h2 { font-size: 1.5rem; line-height: 1.3; }
+</style>
+<body>
+<h1>IRO Vienna 2026/27 — local rules archive</h1>
+<p>Retrieved November 23, 2026. Event: 28th International Robot Olympiad, Vienna, January 12–16, 2027. Category: Autonomous Robot Driving.</p>
+<p>The rulebooks below are local reading copies of the official English Google documents. PDF export from Google returned HTTP 401; the PDFs were rendered locally from the publicly readable document content. The offline HTML retains the document formatting and embeds the figures. Text copies flatten tables and omit figures. Unmodified source responses and SHA-256 hashes are retained in <a href="manifest.json">manifest.json</a> and <a href="sources/">sources/</a>.</p>
+<table border="1" cellpadding="8">
+<tr><th>Document</th><th>Offline HTML</th><th>Searchable text</th><th>PDF reading copy</th><th>Official live source</th></tr>
+<tr><td>Autonomous Robot Driving</td><td><a href="autonomous-driving-en.html">Read</a></td><td><a href="autonomous-driving-en.txt">Text</a></td><td><a href="../../output/pdf/iro-vienna-2026-27/autonomous-driving-en.pdf">PDF</a></td><td><a href="https://docs.google.com/document/d/1uxiB72WEpFbHkzZQksr88WdkL51kHqnFrmSHAhGjOno/preview">English document</a></td></tr>
+<tr><td>General Rules</td><td><a href="general-rules-en.html">Read</a></td><td><a href="general-rules-en.txt">Text</a></td><td><a href="../../output/pdf/iro-vienna-2026-27/general-rules-en.pdf">PDF</a></td><td><a href="https://docs.google.com/document/d/1oQbM-h5IJh-t8w7jMUUZmxVa-xPSDncGuTP6Llc_qeY/preview">English document</a></td></tr>
+</table>
+<h2>Official publication trail</h2>
+<ul>
+<li><a href="https://iroc.kr/?act=dispBoardContent&amp;document_srl=10216&amp;l=en&amp;listStyle=viewer&amp;mid=category">Autonomous Robot Driving category</a>, posted March 4, 2026. Some direct category URLs serve the Korean document even with an English language query; the English viewer link resolves to the English document above.</li>
+<li><a href="https://iroc.kr/category/7647?l=en&amp;listStyle=gallery">General Rules category</a>, posted June 9, 2025, currently linking a document titled 2026 General Rule EN. The category page date is not the document revision date.</li>
+<li><a href="https://iroc.kr/?mid=notice_en&amp;document_srl=13862&amp;l=en">November 17 rules and management notice</a>: category chairs handle technical interpretations; participants must check for updates, expressly including Autonomous Robot Driving. <a href="sources/2026-11-17-rules-update-notice.html">Source snapshot</a>.</li>
+<li><a href="https://iroc.kr/?mid=notice_en&amp;document_srl=13835&amp;l=en">Vienna event announcement</a>. <a href="sources/2026-11-03-vienna-event.html">Source snapshot</a>.</li>
+<li><a href="https://iroc.kr/?mid=notice_en&amp;document_srl=13861&amp;l=en">Registration and team formation notice</a>. <a href="sources/2026-11-18-registration.html">Source snapshot</a>.</li>
+</ul>
+<h2>Engineering implications — interpretation, not additional rules</h2>
+<ul>
+<li>Category §2.2.1.1 specifies 18 × 20 × 25 cm without labeling the axes. This differs from the project's previously accepted 120 W × 180 L × 140 H mm envelope. Do not silently enlarge the design: reconcile the source and axis assignment first.</li>
+<li>§2.1 requires four wheels; §2.2.2 lists no drive or sensor motor restriction. No explicit skid steering prohibition was found. This does not constitute approval of this particular vehicle.</li>
+<li>§2.2 requires a pre-built robot; §2.2.3.1 requires camera based main control; §2.2.4 excludes smartphone controllers; §2.2.5 requires independent power and excludes combustion engines.</li>
+<li>§3.2.1 allows 2° slope and 3 mm surface irregularities/gaps, each with ±10% tolerance. Use 2.2° and 3.3 mm as conservative numerical test cases. The agreed 8 mm nominal / 6 mm loaded minimum clearance is a project target, not an IRO requirement or proof of crossing ability.</li>
+<li>§3.3.3 gives 20 cm lane separation. A wider robot reduces tracking margin. §3.4 identifies low barriers, elevated traffic lamps and small objects, so camera placement needs a visibility check.</li>
+<li>§2.2.1.4 measures the powered robot before a run; the rule penalizes shape changes after inspection and before crossing the starting line. Model fitted fasteners, cables and adjustable mounts.</li>
+<li>§2.3.1 contains external processing language alongside a prohibition on robot/external-device communication after practice. Keep the planned autonomous computation onboard; obtain category-chair clarification before relying on an external device.</li>
+<li>§2.2.5.3 requires learning the mission map on the event day. §2.3.2 restricts preexisting competition materials/code on laptops. The permitted onboard baseline/software preparation needs official clarification before defining the competition workflow.</li>
+<li>§5.7.2 restricts repairs and parts changes during competition and repair/programming equipment in the waiting queue. Secure retention must survive a complete run without intervention.</li>
+</ul>
+<p>These rules may change until shortly before competition. Recheck the live rulebooks and notices before final design release and before attending. No automatic refresh has been scheduled.</p>
+<p><a href="../../iroc-chassis/redesign-decisions.json">Chassis decision record</a></p>
+</body>
+</html>

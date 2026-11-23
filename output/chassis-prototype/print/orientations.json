@@ -1,0 +1,134 @@
+{
+  "battery_fit_gauge.stl": {
+    "rotation_about_x_degrees": 0,
+    "translated_to_bed": true,
+    "watertight": true,
+    "volume_mm3": 5477.047953796573,
+    "extents_mm": [
+      102.0,
+      87.0,
+      5.0
+    ]
+  },
+  "battery_gate.stl": {
+    "rotation_about_x_degrees": 0,
+    "translated_to_bed": true,
+    "watertight": true,
+    "volume_mm3": 3810.3058538868645,
+    "extents_mm": [
+      11.0,
+      103.0,
+      9.0
+    ]
+  },
+  "bottom_plate.stl": {
+    "rotation_about_x_degrees": 0,
+    "translated_to_bed": true,
+    "watertight": true,
+    "volume_mm3": 87679.04718141486,
+    "extents_mm": [
+      108.0,
+      176.0,
+      18.649999618530273
+    ]
+  },
+  "buck_carrier.stl": {
+    "rotation_about_x_degrees": 0,
+    "translated_to_bed": true,
+    "watertight": true,
+    "volume_mm3": 12970.522830902933,
+    "extents_mm": [
+      86.0,
+      62.0,
+      3.0
+    ]
+  },
+  "camera_carrier.stl": {
+    "rotation_about_x_degrees": 115,
+    "translated_to_bed": true,
+    "watertight": true,
+    "volume_mm3": 2677.5691531765456,
+    "extents_mm": [
+      31.0,
+      34.600006103515625,
+      7.600002288818359
+    ]
+  },
+  "camera_mast.stl": {
+    "rotation_about_x_degrees": 90,
+    "translated_to_bed": true,
+    "watertight": true,
+    "volume_mm3": 7438.627338053143,
+    "extents_mm": [
+      104.0,
+      43.0,
+      8.0
+    ]
+  },
+  "driver_carrier.stl": {
+    "rotation_about_x_degrees": 0,
+    "translated_to_bed": true,
+    "watertight": true,
+    "volume_mm3": 3284.986237090836,
+    "extents_mm": [
+      32.0,
+      40.0,
+      8.0
+    ]
+  },
+  "driver_retainer.stl": {
+    "rotation_about_x_degrees": 0,
+    "translated_to_bed": true,
+    "watertight": true,
+    "volume_mm3": 430.62526449819416,
+    "extents_mm": [
+      26.0,
+      34.0,
+      2.0
+    ]
+  },
+  "motor_caps.stl": {
+    "rotation_about_x_degrees": 180,
+    "translated_to_bed": true,
+    "watertight": true,
+    "volume_mm3": 4865.56359031273,
+    "extents_mm": [
+      85.69999694824219,
+      163.0,
+      6.5
+    ]
+  },
+  "motor_fit_base.stl": {
+    "rotation_about_x_degrees": 0,
+    "translated_to_bed": true,
+    "watertight": true,
+    "volume_mm3": 8288.751858180365,
+    "extents_mm": [
+      34.0,
+      37.0,
+      18.649999618530273
+    ]
+  },
+  "motor_fit_cap.stl": {
+    "rotation_about_x_degrees": 180,
+    "translated_to_bed": true,
+    "watertight": true,
+    "volume_mm3": 1216.3908547783124,
+    "extents_mm": [
+      8.0,
+      33.0,
+      6.5
+    ]
+  },
+  "top_plate.stl": {
+    "rotation_about_x_degrees": 0,
+    "translated_to_bed": true,
+    "watertight": true,
+    "volume_mm3": 47046.79446269514,
+    "extents_mm": [
+      105.0,
+      176.0,
+      10.0
+    ]
+  }
+}

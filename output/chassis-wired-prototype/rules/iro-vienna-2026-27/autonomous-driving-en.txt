@@ -1,0 +1,361 @@
+Autonomous Robot Driving
+	
+Junior/Senior
+	
+Junior/Senior
+	
+Junior/Senior
+
+	
+Junior/Senior
+	
+Team(1~3)
+	
+Preproduction
+
+1. Description
+
+Autonomous Robot Driving is a competition in which a four-wheeled vehicle-type robot autonomously drives within two boundary lines on the field and performs given missions through learning. Participants are evaluated on their technical abilities in artificial intelligence programming such as data collection, data processing, modeling, and model utilization, as well as their problem-solving skills in adapting to the competition environment.다.
+
+ 
+
+2. Robot
+
+2.1   Robot Type The robot must be a four-wheeled vehicle capable of driving.
+
+2.2  Robot Construction Robots must be pre-built prior to the competition.
+
+2.2.1   Robot Specifications
+
+2.2.1.1 Robot Size 18 cm × 20 cm × 25 cm
+
+ 
+
+2.2.1.2  Computing Resources. No limitation. Remote control is strictly prohibited.
+
+2.2.1.3   Camera There is no limit on the number of cameras used.
+
+2.2.1.4   Robot Size Measurement
+
+1)   Participants may freely measure the robot size during the building and practice time.
+
+2)   Before the match begins, referees will measure the robot size.
+
+               2-1) Measurement Method Participants must power on the robot under the supervision of the referee and measure the robot using the measuring tool. The referee’s decision is final and cannot be challenged.
+
+               2-2) Modification Time If the robot exceeds the size regulation, participants will be given 1 minute to modify the robot at the record desk of the arena. If the modification cannot be completed within the given time, the record for that round will not be accepted due to rule violation. Only hardware modification is allowed. Software modification is not permitted.
+
+3)   If the robot changes its shape after size measurement and before crossing the start line, resulting in a different size, it will be disqualified.
+
+2.2.2   Robot Motor
+
+1)   Driving unit: No limitation
+
+2)  Sensor unit: No limitation
+
+2.2.3   Robot Sensors -> No limitation. (Smartphone cameras are not allowed.)
+
+2.2.3.1   The main control must use a camera.
+
+Laser sensors and ultrasonic sensors may be used as auxiliary control devices.
+
+2.2.4           Robot Controller No limitation. (Smartphone controllers are not allowed.))
+
+2.2.5           Robot Power
+
+2.2.5.1 Power Source The robot must use an independent power source for autonomous movement. Combustion engines are not allowed.
+
+2.2.5.2   Power Capacity There is no limitation on current or voltage.
+
+2.2.5.3 Robot Operation The robot must operate by learning the mission map presented at the competition venue on the competition day.
+
+2.3  Program and Operation The robot must be capable of autonomous driving using a program operated on site. Except for the start signal, external human control is not allowed. However, external computing devices may be used for data processing and decision-making required for autonomous driving. Real-time human input or control during the match is strictly prohibited.
+
+2.3.1 Communication The configuration of a local network environment for robot development and programming is permitted.
+
+However, after the declaration of the end of the practice session, communication between the robot and any external device must not occur.
+
+An internet-free internal network environment for robot development and programming will be provided by the organizer.
+
+During the competition, all robot driving and computation must be performed either on the robot itself or on local devices owned by the team.
+
+The use of external cloud services or servers for computation is not allowed.
+
+Any actions that may affect the competition results through external networks, including but not limited to code modification, program updates, or external assistance, will be considered cheating and will result in disqualification.
+
+(Revised on March 9, 2026)
+
+If personal communication devices are used, the participant will be disqualified.
+
+2.3.2 Laptop All materials related to the competition including programming files, messenger programs, and other data must be deleted from the laptop. Violation of this rule results in disqualification. If violations are discovered after the match, the participant will also be disqualified and any awards will be revoked.
+
+ 
+
+Rule Violations include the following
+
+1.Saving pre-written code using basic programs such as Notepad on the laptop (cheating).
+
+2. Cheating detected by staff, officials, or other participants.
+
+3. Evidence of cheating found on the laptop after the match.
+
+4. Any other actions deemed as rule violations.
+
+3. Arena Configuration
+
+3.1  Official Arena The official arena designated by the International Robot Olympiad Committee shall be used.
+
+3.2  Arena Size and Structure The arena consists of lanes composed of curves and straight lines within a 3 m × 3 m area.
+
+3.2.1           Arena Tolerance The arena may contain: A slope of up to 2° (±10%)
+
+                                         Surface irregularities or gaps up to 3 mm (±10%)
+
+3.3  Arena Field 
+
+3.3.1           Mission Map The mission map will be fixed on the field using sheet materials and tape on the competition day. The autonomous driving environment may simulate real-world conditions including:
+
+-Shadows caused by lighting
+
+-Discontinuity of road lines
+
+-Other environmental factors
+
+3.3.2           Line Width 2 cm (±10%), white color
+
+3.3.3           The lane is formed by two parallel lines. The lane consists of straight and curved sections. Distance between lines: 20 cm The organizer may include lane discontinuity sections, and their location and length will be announced on the competition day .(Revised 20260303)
+
+3.3.4           Background The background outside the lane will be black.
+
+3.4         Obstacles Various obstacles will be installed for each mission.
+
+3.4.1           Traffic Light When the robot is detected, the traffic light changes from red to green.
+
+3.4.1.1   An RGB LED lamp is used.
+
+3.4.1.2  A single lamp changes color to display signals.
+
+3.4.1.3  The initial state is red. will be turned green after recognising green.
+
+3.4.1.4   The traffic light and sensor may be placed on the left or right side.
+
+3.4.1.5  Lamp size: 3 cm (±0.5 cm) × 3 cm (±0.5 cm). The lamp is installed 8 cm (±2 cm) above the ground.
+
+ 
+
+<Figure 2> Traffic light example
+
+ 
+
+3.4.2           Sudden Mission (Pedestrian) A sudden mission may appear on the lane. If a human-shaped object is detected, the robot must stop or avoid it. The position of the mission may change between rounds.
+
+3.4.2.1  Fake Object (Senior) In the Senior division, fake objects similar to the sudden mission may also appear. Reaction to fake objects will not be considered successful mission completion.
+
+         
+
+<Figure 3> Example of a human model in Sudden Mission
+
+ 
+
+3.4.3           Blockbar The barrier gate starts closed and opens randomly.
+
+The robot may start driving after the gate opens.
+
+3.4.3.1   The blockbar is 20 centimeters (±2 centimeters) long and will be 2.5cm off the ground.
+
+3.4.3.2   Blockbar and sensors are installed on the left or right side of the lane.
+
+<Figure 4> Example of blockbar installation (when installed on the left)
+
+3.4.4          Speed Limit Zone Certain sections may include speed-limit zones to evaluate stable driving ability. The location and conditions will be announced on the competition day.. (260303 Revised)
+
+ 4. Match Progress
+
+4.1        Match Format Each team receives two attempts, and the match follows a record-based format.
+
+4.2        Build and Practice Time A minimum of 3 hours will be provided for robot preparation and practice.
+
+4.3        Arena Assignment Arenas will be assigned based on the number of participants and difficulty level.
+
+4.4  Robot Building and Practice Participants may practice in their assigned playfields until the end of the announced building and practice time, and may not practice before their assignment.
+
+4.5        End of Build and Practice Time When Build and Practice Time is over, the participant must stop their robot and follow the instructions of the staff to return to their seat.
+
+ 4.6  Round 1 The first round will be held after the robot build and practice periods have ended. Lunch break may be adjusted depending on time.
+
+4.6.1           Match Preparation All participants must come out with their robots and wait as directed by the referees and staff at each stadium.
+
+4.6.2           Post-Match All participants wait in a queue until they have finished their match and other participants have finished their matches, and then move to their seats after all participants have finished their matches.
+
+4.7        Modification Time After the first round of competition, all participants will have the same amount of time to modify or practice their robot. The modification time will be announced on the day of the match.
+
+4.8  Round 2 begins immediately after the correction time.
+
+4.8.1           Match Preparation Same as in Section 4.6.1
+
+4.8.2           Post-Match All participants take their turn to play and return to their seats to wait.
+
+ 
+
+5. 미션 
+
+5.1        The score shall be awarded based on the total of the course driving time score and the mission performance score.
+
+ Mission performance may include traffic lights, barrier gates, stop zones, and unexpected missions, as well as lane discontinuity sections and speed limit sections. In the Senior division, additional unexpected missions involving fake objects and angle changes may be included. (Newly added on 2026-03-03)
+
+“Course driving time” refers to the sectional scores marked on the competition field. The relevant sections will be indicated on the map released on the day of the competition. (Refer to 6.2 for the scoring table.)
+
+5.1.1   Penalties
+
+5.1.1.1  If any timer-based operation is used during the mission, the mission will not be awarded any points
+
+5.1.1.2  If one or more of the robot's wheels are completely off the line, award a penalty of 1 point. (One or more wheels must be completely off the line to be penalized; if they are slightly off the line, it is considered normal behavior.)
+
+5.1.2          Non-Mission Scoring Driving If a robot drove with one or more wheels completely out of line, the Mission Performance Score for that segment will not be recognized and a penalty will be assessed in accordance with Section 5.1.1.1.
+
+ 5.1.3   장애물 미션
+
+5.1.3.1  Traffic Light The stop zone, crosswalk, and traffic light shall be arranged in this order:
+
+Stop Zone → Crosswalk → Traffic Light.
+
+             The size and boundaries of the stop zone shall follow the values specified separately for each mission.
+If the robot properly enters the designated stop zone, +2 points will be awarded.The robot must come to a complete stop before the crosswalk.If the front wheels touch or overlap the crosswalk even slightly: –2 pointsIf the rear wheels overlap the crosswalk: No Trffic light points will be awardedIf the robot stops outside the designated stop zone, it will not be recognized as a valid traffic-light mission attempt.
+
+5.1.3.2  Blockbar The stopping distance between the robot and the blockbar depends on the mission. If the stopping distance is longer than the mission requires, the sensors will not work and the bar will not be raised.
+
+5.1.3.3   Sudden mission will be placed on the day's map by the host referee at random locations and must be stopped when given a stop (see 3.4.2). Failure to stop or hitting a target will result in no points for the stop. In the Senior division, unexpected objects may be placed at various angles. (Newly added on 2026-03-03)
+
+5.1.3.4           Stopping within the stop zone means that the robot stops within the range recognized by the sensors, that part of the robot must be within the stop zone, and that the robot stops so as not to interfere with the operation of traffic lights or a blockbar. Failure to stop or interfering with the operation of a blockbar or traffic light will result in no mission performance score and a 2 point penalty.
+
+5.1.3.5  Failure to complete an Obstacle Mission will result in a deduction and will be assessed against the participant’s driving record..
+
+5.1.3.6  Lane Discontinuity Section  In the lane discontinuity section, the robot must continue driving autonomously and then re-recognize the lane. If the robot fails to pass the section properly, the score for that section shall not be awarded. (Newly added on 2026-03-03)
+
+5.1.3.7  Speed Limit Section  In the speed limit section, the robot must decelerate and pass through the section in no less than the prescribed time. If the condition is not satisfied, the mission score for the speed limit section shall not be awarded. (Newly added on 2026-03-03)
+
+5.1.3.8  Fake Object (Senior)  In the Senior division, fake objects may be placed together in unexpected missions. The robot must respond appropriately only to actual unexpected objects, and if it responds to a fake object, the score for that mission shall not be awarded. (Newly added on 2026-03-03)
+
+ 
+
+5.2        Start Participants should start their robot and position it behind the blockbar at the start point. At this point, the robot must be drivable and must first recognize the blockbar at the starting point and remain stationary. The robot must start when the referee gives the signal by pressing the Start button or when the blockbar is raised, and the timer starts at the same time as the button is pressed.
+
+5.2.1           Miss Start A Miss Start will be declared if the robot fails to start within 10 counts after the blockbar is raised. Teams will be given a total of two restarts for a miss start.
+
+5.2.2   False Start If the robot is activated before the referee presses the start button and hits the blockbar or leaves the playing field, it will be declared a false start and will have one chance to restart.
+
+ 5.2.3  Restart A participant will be given one restart opportunity for a false start. Everyone will get a maximum of 2 restarts. (If a miss start or a false start happens during a restart, no extra restarts will be given.)
+
+5.3   Arrival The match ends when the robot passes the endpoint.
+
+  5.4  Time Limit Total match duration is up to 3 minutes.
+
+5.5 Mission Revelation The shape of the lane is revealed on site before the start of the competition and consists of a combination of lanes as shown in <Figure 5>. Each combination of tiles is composed of 30cm x 30cm / 60cm x 60cm / 60cm x 60cm / 60cm x 120cm.
+
+	
+
+	
+
+	
+<Figure 5> 
+
+Shape of a lane
+	
+<Figure 6>
+
+Example of a Combined Stadium Course
+
+5.6        End of match
+
+5.6.1           Robot Arrival Refer to section 5.3.
+
+5.6.2           End of time If a robot does not pass the arrival point, the participant’s score at the end of the time limit will be accepted as their record.
+
+5.6.3           Robot Stop If a robot stops moving during a match, the referee will give it 10 counts. If the robot does not start up again within the count, the robot is declared to be stopped and the score at the time of the stop will be recognized.
+
+1)   Technical Knock Out (TKO) If a robot cannot continue normal operation, the referee will issue a 10-second count. However, in certain cases or at the referee’s discretion, a TKO may be declared immediately as a “robot stop.” TKO conditions include the following:
+
+2)   Repeatedly moving the same area
+
+3)   When the robot gets stuck on structures, obstacles, or other objects, halting progress at one point
+
+4)   Leaving the arena (falling robots), etc. 
+
+5.6.4           Line out When a robot is not in the lane, the match is over and the results up to the time of the declaration of the end are recognized.
+
+5.7  Disqualification If a participant violates the rules of the game or engages in behavior that disrupts the game, the match will end by disqualification and the participant's score will not be recognized.
+
+5.7.1           Robot Touch If a participant touches a robot during a match without the permission of the referee and staff, a robot touch will be declared and the participant will be disqualified.
+
+5.7.2           Robot Repairs Adding, removing, exchanging, or altering parts of the robot during competition is prohibited, and any participant found with spare parts, tools, batteries, laptops, etc. for the purpose of repairing or modifying the robot's programming while waiting to compete will be disqualified.
+
+5.7.3           Sensor Tuning Anyone attempting or caught tuning sensors in the arena before the start of the match will be disqualified.
+
+5.7.4           Failure to comply with playfield assignment Participants caught practicing or competing in a playfield other than their assigned playfield will be disqualified.
+
+5.7.5           False Start Two false starts in a given race will disqualify the participant.
+
+5.7.6           Miss start Two miss start in each match will disqualify the participant.
+
+5.8        Rematch In the event of an unforeseen event, such as a power outage, a rematch may be held at the discretion of the referee and organizers.
+
+5.9        Referee's Decision The referee has the authority to preside over all situations and control the participants from the beginning to the end of the match. Deciding the outcome of a match is the sole authority of the referee and their declaration is final. 
+
+ 
+
+6.          Match History
+
+6.1        Mission Performance Score is the total points acquired for each successful mission performance for each leg of the trip.
+
+	
+Course driving time
+
+(10 points total)
+	
+Score by zone
+
+Net 10 / 9 / 8 / 7 / 6 / 5 / 4 / 3 / 2 / 1
+
+	
+Mission Performance Score
+
+(20 points total)
+	
+Traffic lights
+	
+2
+
+	
+Blockbars
+	
+2
+
+	
+Stopping
+	
+4
+
+	
+Lane Cut
+	
+4
+
+	
+Speed Limit 
+	
+4
+
+	
+Sudden Missions
+	
+4
+
+Total score = Course Driving Time + Mission Performance Score
+
+6.2        Division Application Junior and Senior divisions use the same scoring system. However, the Senior division may include fake objects and varied object angles in sudden missions. (Newly added on 2026-03-03)
+
+6.3        Final Score The better of the first and second rounds of two runs by summing the course driving time and mission performance score is the final score.
+
+6.3.1           Prioritization by time If the final scores are equal between two or more participants in the same round, the ranking is determined by comparing the scores of different time periods.
+
+6.3.2           Priority in case of a tie When the final scores are equal between two or more participants, the participant with shorter course driving time will be prioritized. When there is no tie, the time records will not be a determining factor.

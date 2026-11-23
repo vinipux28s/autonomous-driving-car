@@ -11,7 +11,7 @@ import numpy as np
 import trimesh
 
 from physics_engine import evaluate
-from mechanical_checks import contains_points
+from mechanical_checks import contains_points, boxes_overlap, inspect_wiring
 from validate_chassis import assembly_envelope, baseline_decision, next_version, publish_snapshot, within_envelope
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,21 +30,40 @@ class PhysicsChecks(unittest.TestCase):
     def test_vertical_ray_solid_and_clear_samples(self):
         self.assertEqual(contains_points(self.mesh, [[0,0,5],[4.9,4.9,5],[6,0,5],[0,0,11],[0,0,-1]]).tolist(),[True,True,False,False,False])
 
+    def test_wire_insulation_collision_even_when_centerline_is_clear(self):
+        mesh=trimesh.creation.box(extents=[10,10,10])
+        layout={"track_width_mm":130,"wheelbase_mm":130,"gpio_map":[],
+                "camera_ribbon":[[-20,0,20],[20,0,20]],"camera_ribbon_width_mm":15,
+                "wiring":[["test","A","B",1.8,"red",[[-10,0,5.5],[10,0,5.5]]]]}
+        label='All routed wire insulation samples clear exported printed parts'
+        self.assertFalse(inspect_wiring({"obstacle":mesh},layout)[label])
+        layout['wiring'][0][5]=[[-10,0,8],[10,0,8]]
+        self.assertTrue(inspect_wiring({"obstacle":mesh},layout)[label])
+
+    def test_side_extraction_checks_the_path_between_endpoints(self):
+        # A post outside both endpoint boxes can still trap the moving battery.
+        self.assertFalse(boxes_overlap([0,0,25], [95,80,25], [55,0,25], [4,4,20]))
+        self.assertFalse(boxes_overlap([110,0,25], [95,80,25], [55,0,25], [4,4,20]))
+        self.assertTrue(boxes_overlap([55,0,25], [205,80,25], [55,0,25], [4,4,20]))
+        self.assertFalse(boxes_overlap([55,0,25], [205,80,25], [65,65,21.5], [19,43,43]))
+
     def test_volume_units_and_weighted_com(self):
         result = evaluate(self.mesh, self.config, self.layout)
-        self.assertAlmostEqual(result["plastic_mass_g"], 1.24)
+        density = self.config["plastic_density_g_cm3"]
+        self.assertAlmostEqual(result["plastic_mass_g"], density)
         payload = self.config["payload_mass_g"]
-        self.assertAlmostEqual(result["total_mass_g"], payload + 1.24)
-        self.assertAlmostEqual(result["com_mm"][2], (1.24 * 5 + payload * 10) / (payload + 1.24))
+        self.assertAlmostEqual(result["total_mass_g"], payload + density)
+        self.assertAlmostEqual(result["com_mm"][2], (density * 5 + payload * 10) / (payload + density))
         self.assertAlmostEqual(result["wheelbase_track_ratio"], 0.84)
         self.assertGreaterEqual(result["performance_score"], 0)
         self.assertLessEqual(result["performance_score"], 100)
 
     def test_one_driver_payload(self):
-        self.assertEqual(self.config["payload_mass_g"], 187)
+        self.assertEqual(self.config["payload_mass_g"], sum(self.config["component_masses_g"].values()))
         masses = self.config["component_masses_g"]
         self.assertEqual([name for name in masses if name.startswith("driver_")], ["driver_center"])
-        self.assertEqual(sum(masses.values()), 187)
+        self.assertIn("fasteners", masses)
+        self.assertIn("wiring_straps", masses)
         self.assertEqual(len([key for key in masses if key.startswith("standoff_")]),4)
 
     def test_unreachable_speed_and_reachable_integration(self):

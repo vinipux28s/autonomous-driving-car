@@ -1,11 +1,10 @@
 {
-  "assumptions": "Unmeasured example motor/friction values and component mass split. Calibrate at the actual supply voltage; these are not manufacturer-verified performance specifications. The corrected 187 g payload includes motors, wheels and electronics, and includes four estimated 1 g M3 nylon 25 mm hex standoffs, and excludes other unmodeled wiring/fasteners. Standoff masses are conservative placeholders to be weighed; brass substitutions require recalculation. One TB6612 board is fitted; the second purchased unit is a spare. Channel A feeds the two left motors and channel B the two right motors. Driver current limits are not simulated.",
-  "plastic_density_g_cm3": 1.24,
-  "payload_mass_g": 187.0,
+  "assumptions": "Practical wired test prototype, Raspberry Pi 5 and 3S (11.1 V nominal / 12.6 V full): all masses and motor/friction values remain UNMEASURED planning inputs. User-selected 3S holder provisionally 220 g (sensitivity range 140-260 g), converter 28 g, fasteners 28 g, wiring and ties 24 g. These are not measured or manufacturer verified. Solid PETG density assumed 1.27 g/cm3; slicer infill changes mass. Four 35 mm nylon female-female M3 deck spacers estimated at 1 g each. One holeless TB6612 board feeds two motors per channel; electrical/current/thermal suitability is NOT validated. Motor torque/RPM/friction inherited as uncalibrated examples. Digital geometry PASS is not physical fitness certification.",
+  "plastic_density_g_cm3": 1.27,
+  "payload_mass_g": 413.0,
   "component_masses_g": {
-    "battery": 60.0,
-    "pi4": 46.0,
-    "buck": 14.0,
+    "battery": 220.0,
+    "buck": 28.0,
     "camera": 5.0,
     "motor_-1_-1": 9.0,
     "motor_-1_1": 9.0,
@@ -19,7 +18,10 @@
     "standoff_-1_-1": 1.0,
     "standoff_-1_1": 1.0,
     "standoff_1_-1": 1.0,
-    "standoff_1_1": 1.0
+    "standoff_1_1": 1.0,
+    "fasteners": 28.0,
+    "wiring_straps": 24,
+    "pi5": 46.0
   },
   "motor_count": 4,
   "motor_no_load_rpm": 300.0,

@@ -1,0 +1,2 @@
+PASS: complete labeled/wired CSG identical across 3 viewport rotations, pans and zoom distances
+Regression additionally verified to fail on v009.

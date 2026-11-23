@@ -1,0 +1,139 @@
+{
+  "retrieved_at_utc": "2026-11-23T08:53:48.962833+00:00",
+  "event": "28th International Robot Olympiad 2026/27, Vienna, January 12-16, 2027",
+  "status": "Dated official-source snapshot; subject to updates. Reading copies are derived, not official PDF exports.",
+  "original_pdf_export": "Google Docs PDF/text export returned HTTP 401. Publicly readable preview and mobile HTML archived instead.",
+  "sources": [
+    {
+      "path": "sources/autonomous-driving-en-preview.html",
+      "url": "https://docs.google.com/document/d/1uxiB72WEpFbHkzZQksr88WdkL51kHqnFrmSHAhGjOno/preview",
+      "bytes": 415771,
+      "sha256": "dd45e9d64a2498b1a1a09badfae9438027636025b998d17277e1fbff00d7336b"
+    },
+    {
+      "path": "sources/autonomous-driving-en-mobile.html",
+      "url": "https://docs.google.com/document/d/1uxiB72WEpFbHkzZQksr88WdkL51kHqnFrmSHAhGjOno/mobilebasic",
+      "bytes": 231682,
+      "sha256": "f06b92a3d6d7d260fe6b240b9d015494c54878cf51231cd64962436d626fae71"
+    },
+    {
+      "path": "sources/general-rules-en-preview.html",
+      "url": "https://docs.google.com/document/d/1oQbM-h5IJh-t8w7jMUUZmxVa-xPSDncGuTP6Llc_qeY/preview",
+      "bytes": 440621,
+      "sha256": "b5a4c588e0643e30b150c5fc2077bb983bc0d473813b681b2d45187ae619ee5d"
+    },
+    {
+      "path": "sources/general-rules-en-mobile.html",
+      "url": "https://docs.google.com/document/d/1oQbM-h5IJh-t8w7jMUUZmxVa-xPSDncGuTP6Llc_qeY/mobilebasic",
+      "bytes": 216977,
+      "sha256": "61c026d7a0fd3d1277d8e22a186d55de51aee251753f504543bcce2b91cf6dd6"
+    },
+    {
+      "path": "sources/category-page.html",
+      "url": "https://iroc.kr/?act=dispBoardContent&document_srl=10216&l=en&listStyle=viewer&mid=category",
+      "bytes": 22184,
+      "sha256": "c2092a235fd0bea9a40f4f6ad4b49e46b311ca40dd6abe881de901bfbd0770a5"
+    },
+    {
+      "path": "sources/general-rules-page.html",
+      "url": "https://iroc.kr/category/7647?l=en&listStyle=gallery",
+      "bytes": 38922,
+      "sha256": "bde50b85bb97e7be978a912185890db1a9225b7b3394316301d34b7683c0ba9a"
+    },
+    {
+      "path": "sources/2026-11-17-rules-update-notice.html",
+      "url": "https://iroc.kr/?mid=notice_en&document_srl=13862&l=en",
+      "bytes": 48152,
+      "sha256": "354eea1c6ee19bb9ebfa0709b5af04075c9bb1faff8cddf3cf13465b7e5a6d91"
+    },
+    {
+      "path": "sources/2026-11-03-vienna-event.html",
+      "url": "https://iroc.kr/?mid=notice_en&document_srl=13835&l=en",
+      "bytes": 44447,
+      "sha256": "f4ec27c79d4518956110a192a76253f7f2d975de09a82bbe8f07af140e1471c4"
+    },
+    {
+      "path": "sources/2026-11-18-registration.html",
+      "url": "https://iroc.kr/?mid=notice_en&document_srl=13861&l=en",
+      "bytes": 46588,
+      "sha256": "76c4929579436da8b7b2fe2e1b91d086af77ddd10c12e5f46f3ee8a8135dcd29"
+    }
+  ],
+  "derived_files": [
+    {
+      "path": "autonomous-driving-en.txt",
+      "method": "Text extracted from complete server-rendered public mobile document; paragraph and table delimiters retained; formatting/figures omitted.",
+      "characters": 18674,
+      "bytes": 19332,
+      "sha256": "7c4583b35b406b970a4fe9fd449e272a28c407508c2479438a565d1c4c003d50"
+    },
+    {
+      "path": "autonomous-driving-en.html",
+      "method": "Document content from public mobile view, original inline formatting; image resources embedded for offline use; provenance banner added.",
+      "images": [
+        {
+          "url": "https://lh7-rt.googleusercontent.com/docsz/AD_4nXfylbVo1YkkXGyLIj7uN_bDO68qVcWe2aaXn6KUhb4hnAKOWPNg4SSL34dlUDuQAdWGnBvpymZ0ZOBnmvnVJ3DEOe4ejmQl7mof38I5JHnV6Nr3R1rFysUYQaIbdrsx0fyNnv8hIcNS-cJS8qdMjFrU2g=s600?key=T-H5HUw-Cn3vREjF0hqciw",
+          "bytes": 6893,
+          "sha256": "dd25cbd9b45c1808d4137e4ab0c7b4f769cabd19754e3afd32491eb011302d60"
+        },
+        {
+          "url": "https://lh7-rt.googleusercontent.com/docsz/AD_4nXeE1rEp9JHM-vtzbAi2hYzq1K0jm3Z84N9PwaxdPlk7-hUpi3h0eFq6lCv8SOPGysrBla3BW0Jxnj-yUoEv3GgG6GBJmMau11hS0WqKI4AwYd9TGu8U3D-j2hFDqs2Nj_lu0zS4V6Qa6t6HSN0h9skFNQ=s600?key=T-H5HUw-Cn3vREjF0hqciw",
+          "bytes": 19330,
+          "sha256": "b82cf9d8cde1605c3a8926d35da983a25541c161e9d55024c3e9550995601f0c"
+        },
+        {
+          "url": "https://lh7-rt.googleusercontent.com/docsz/AD_4nXfdFfmNH8BJgUDHARCCWkEBExM28kTJOri82LzpklwaClJZYwB_G56jvrzvhx32VqNAduQNlWTlMnofWLFjJXPQwelfT1hptFLEdJ0v4rxdoFd2mP1FBHaZ2QmRb8WjF_3tkNV0nxCUwu6WyfO9oDEBPw=s600?key=T-H5HUw-Cn3vREjF0hqciw",
+          "bytes": 22402,
+          "sha256": "a841bf13dbeec9a633056a3eef6124b9e82466c5b0d0894d8e70dd012ddda289"
+        },
+        {
+          "url": "https://lh7-rt.googleusercontent.com/docsz/AD_4nXcyeiI0ypZaIwVCmGAG7zRK8hVz8FShwI3V8dKCb6P3EbVernB050Ebu2eAUID2KRzezbKlVDk1Wx4PBi6wQ0Cgyjld2_Fqcm4w7kPAh37pii3TsYH7nlkguvAFi8to14p9AaH-k8Ft72r8otGq4SHUtw=s600?key=T-H5HUw-Cn3vREjF0hqciw",
+          "bytes": 26219,
+          "sha256": "e5c1a1f5d8ae842097e4ad4fcd597969cff423429d55b17e3d316b40eaf3ea62"
+        },
+        {
+          "url": "https://lh7-rt.googleusercontent.com/docsz/AD_4nXc8R-jxKfTAwR5x7pya5iI2Je_e9b0MyoJAqpk7GMF4EfG40XfpbxZ5yCyEDsuaVC_HD2EtzmIIrDEErlQnjEBbeGLw7KnsA0JvjycGYvcdZsXKVzwbmpd8Q177ZMLOl_hb8yL1Nkc5v7yINFT_uYkcGg=s600?key=T-H5HUw-Cn3vREjF0hqciw",
+          "bytes": 37145,
+          "sha256": "8379532ed7c6726ed7e68c6cd545b3fd1054182218eb67d38956c3784d9166dd"
+        }
+      ],
+      "bytes": 280489,
+      "sha256": "7dc36ad9c8b91ce4608ab6dd93e3738f9e86589382d05024dfca1d3e8f9e3dc9"
+    },
+    {
+      "path": "general-rules-en.txt",
+      "method": "Text extracted from complete server-rendered public mobile document; paragraph and table delimiters retained; formatting/figures omitted.",
+      "characters": 21373,
+      "bytes": 21919,
+      "sha256": "1d72201a01e480d04b299025fbe0051f60ce521782430261c4a4c7306cf6ec6d"
+    },
+    {
+      "path": "general-rules-en.html",
+      "method": "Document content from public mobile view, original inline formatting; image resources embedded for offline use; provenance banner added.",
+      "images": [],
+      "bytes": 149007,
+      "sha256": "1376a74ad3bfd647838d905759e1edbb8519a383bb8ac89d840d07f419afb830"
+    },
+    {
+      "path": "../../output/pdf/iro-vienna-2026-27/autonomous-driving-en.pdf",
+      "method": "Headless Chrome print of corresponding offline HTML; not an official PDF export.",
+      "pages": 8,
+      "bytes": 321931,
+      "sha256": "655a054bea6360943e5db46308795147af7acbac64991529da44945c8be409a7",
+      "validation": "All pages visually inspected as rendered contact sheets; first/last key clauses checked in PDF text."
+    },
+    {
+      "path": "../../output/pdf/iro-vienna-2026-27/general-rules-en.pdf",
+      "method": "Headless Chrome print of corresponding offline HTML; not an official PDF export.",
+      "pages": 8,
+      "bytes": 176617,
+      "sha256": "4ea76010c2a66d73c11d5c4bf4a931c7003df33aae2aba5c51f0feccb202a66d",
+      "validation": "All pages visually inspected as rendered contact sheets; first/last key clauses checked in PDF text."
+    }
+  ],
+  "archive_notes": [
+    "Unmodified source HTML can depend on online assets; use offline reading HTML/PDF for disconnected reading.",
+    "The five content figures in the public English mobile document are embedded in its offline HTML; Google preview watermark/background is not a content figure.",
+    "PDF page numbers belong to these reading copies; cite original clause numbers."
+  ]
+}

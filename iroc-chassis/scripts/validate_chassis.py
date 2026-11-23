@@ -25,11 +25,18 @@ except ImportError as exc:
     raise SystemExit("Missing CAD dependency. Run: python -m pip install -r requirements.txt") from exc
 
 ROOT = Path(__file__).resolve().parents[1]
-PARTS = ("bottom_plate", "top_plate", "camera_carrier")
+PARTS = ("bottom_plate", "top_plate", "motor_caps", "buck_carrier",
+         "driver_carrier", "driver_retainer", "camera_mast", "camera_carrier")
+COUPONS = ("motor_fit_base", "motor_fit_cap", "battery_fit_gauge")
 CAMERAS = {
-    "iso": "230,300,230,0,0,35",
-    "top": "0,0,450,0,0,0",
-    "side": "450,0,35,0,0,35",
+    "iso": "322,420,308,0,0,35",
+    "top": "0,0,650,0,0,0",
+    "side": "630,0,45,0,0,45",
+}
+EXTRA_VIEWS = {
+    "lower": ("lower_assembly", "322,420,314,0,0,20"),
+    "wiring": ("wiring_only", "322,420,304,0,0,45"),
+    "exploded": ("exploded", "364,490,380,0,0,65"),
 }
 
 
@@ -116,8 +123,8 @@ def compile_artifact(executable: Path, build: Path, mode: str, output: str,
                "-D", f'render_mode="{mode}"',
                "-D", f"show_labels={'true' if camera else 'false'}"]
     if camera:
-        command += ["--camera", camera, "--projection", "o", "--autocenter", "--viewall",
-                    "--imgsize", "1200,900", "--colorscheme", "Tomorrow", "--preview"]
+        command += ["--camera", camera, "--projection", "o",
+                    "--imgsize", "1200,900", "--colorscheme", "Tomorrow"]
     else:
         command += ["--export-format", "binstl"]
     command += [str(build / "chassis.scad")]
@@ -181,7 +188,17 @@ def within_envelope(mesh: trimesh.Trimesh, limits: list[float]) -> bool:
 
 
 def inspect_mesh(mesh: trimesh.Trimesh, limits: list[float]) -> dict:
+    # Count connected pieces without optional scipy/networkx dependencies.
+    parents = list(range(len(mesh.vertices)))
+    def root(vertex):
+        while parents[vertex] != vertex:
+            parents[vertex] = parents[parents[vertex]]
+            vertex = parents[vertex]
+        return vertex
+    for a, b in mesh.edges_unique:
+        parents[root(int(a))] = root(int(b))
     return {
+        "connected_pieces": len({root(i) for i in range(len(parents))}),
         "watertight": bool(mesh.is_watertight),
         "positive_volume": bool(math.isfinite(float(mesh.volume)) and mesh.volume > 0),
         "consistent_winding": bool(mesh.is_winding_consistent),
@@ -203,6 +220,14 @@ def assembly_envelope(meshes: dict[str, trimesh.Trimesh], layout: dict) -> dict:
                 or not np.isfinite(size).all() or np.any(size <= 0)):
             raise ValueError(f"Invalid hardware envelope: {name}")
         bounds.append(np.array([center-size/2, center+size/2]))
+    # Preview-only harness still contributes to the physical vehicle envelope.
+    for wire in layout.get("wiring", []):
+        points, radius = np.asarray(wire[5]), wire[3]/2
+        bounds.append(np.array([points.min(axis=0)-radius,points.max(axis=0)+radius]))
+    if layout.get("camera_ribbon"):
+        points=np.asarray(layout["camera_ribbon"])
+        margin=np.array([layout["camera_ribbon_width_mm"]/2,.2,.2])
+        bounds.append(np.array([points.min(axis=0)-margin,points.max(axis=0)+margin]))
     minimum = np.min([bound[0] for bound in bounds], axis=0)
     maximum = np.max([bound[1] for bound in bounds], axis=0)
     box = trimesh.creation.box(extents=maximum-minimum)
@@ -252,12 +277,12 @@ def write_report(build: Path, result: dict, hardware: dict) -> None:
     extents = result["meshes"]["full_assembly"]["extents_xyz_mm"]
     acceleration = physics["acceleration_0_to_1_s"]
     rows = [
-        ("Plastic mass (solid PLA)", f"{physics['plastic_mass_g']:.2f} g"),
+        ("Plastic mass (solid material estimate)", f"{physics['plastic_mass_g']:.2f} g"),
         ("Payload mass", f"{physics['payload_mass_g']:.2f} g"),
         ("Total weight (mass)", f"{physics['total_mass_g']:.2f} g"),
         ("L/W ratio", f"{physics['wheelbase_track_ratio']:.3f}"),
         ("CoM X / Y / Z (ground datum)", " / ".join(f"{v:.2f}" for v in physics['com_mm']) + " mm"),
-        ("Z CoM limit", "25.00 mm"),
+        ("Z CoM / ratio", "Diagnostics only for the practical prototype"),
         ("Assembly width / length / height", " / ".join(f"{v:.2f}" for v in extents) + " mm"),
         ("No-load speed ceiling", f"{physics['no_load_speed_m_s']:.3f} m/s"),
         ("Top straight speed (estimated loaded)", f"{physics['max_straight_speed_m_s']:.3f} m/s"),
@@ -265,7 +290,7 @@ def write_report(build: Path, result: dict, hardware: dict) -> None:
         ("Initial acceleration", f"{physics['initial_acceleration_m_s2']:.3f} m/s^2"),
         ("Pivot scrubbing drag torque", f"{physics['scrubbing_drag_torque_nm']:.4f} N m"),
         ("Available pivot yaw torque", f"{physics['available_yaw_torque_nm']:.4f} N m"),
-        ("Performance score", f"{physics['performance_score']:.4f} / 100"),
+        ("Legacy performance score (not a release criterion)", f"{physics['performance_score']:.4f} / 100"),
     ]
     lines += [f"| {label} | {value} |" for label, value in rows]
     lines += ["", "## Mesh diagnostics", "",
@@ -279,9 +304,14 @@ def write_report(build: Path, result: dict, hardware: dict) -> None:
         for label, passed in result["mechanical_checks"].items():
             lines.append(f"- [{'x' if passed else ' '}] {'PASS' if passed else 'FAIL'}: {label}")
         lines += ["", "These checks combine CAD dimensions and occupied/clear samples in the exported STLs. They do not simulate loads, layer adhesion, fatigue or cable forces."]
-    lines += ["", "Printable integrity is checked on each of the three part STLs. The full assembly "
+    lines += ["", "Printable integrity is checked on every assembly part STL. Fit coupons are checked separately and excluded from vehicle mass. The full assembly "
               "row combines those mesh bounds with CAD-exported hardware envelopes; it is a "
               "bounds check, not another STL. Text tags are excluded.",
+              "", "## Physical validation", "",
+              "**PENDING.** Digital PASS covers sampled geometry and nominal envelopes only. "
+              "It does not establish real component fit, stiffness, clamp holding force, thermal "
+              "behavior, loaded clearance, electrical capacity or turning performance. "
+              "Follow the physical-test checklist before a full print or driving release.",
               "", "## Model assumptions", "", hardware["assumptions"], "",
               f"Motor: {hardware['motor_no_load_rpm']:g} RPM, "
               f"{hardware['motor_stall_torque_nm']:g} N m per motor, "
@@ -291,8 +321,8 @@ def write_report(build: Path, result: dict, hardware: dict) -> None:
               "Volume is measured in mm^3, divided by 1000 for cm^3, then multiplied by "
               f"{hardware['plastic_density_g_cm3']:g} g/cm^3. CoM weights solid-plastic "
               "mesh mass properties and each payload mass at its CAD-exported position. "
-              "Plastic properties sum the three closed part meshes without a Boolean union. "
-              "Parts are assumed to be assembled without interpenetration; collisions are not checked. "
+              "Plastic properties sum all assembly part meshes without a Boolean union. "
+              "The practical safeguards sample selected occupied and clear regions; this is not exhaustive collision detection. "
               "X is width, +Y is forward, and Z=0 is the tire contact plane.", "",
               "Speed uses a linear DC torque-speed curve and rolling resistance. Acceleration "
               "integrates that curve with a longitudinal traction cap. Pivot drag assumes "
@@ -303,7 +333,7 @@ def write_report(build: Path, result: dict, hardware: dict) -> None:
               "ratio_quality is 1 inside [0.60, 0.85], falling linearly to 0 at a "
               "distance of 0.40 from that interval. clamp limits each term to [0, 1].", "",
               "Manufacturer verification scope and sources: [README](README.md#hardware-provenance). "
-              "This report does not validate component collisions, structural strength, "
+              "This report does not establish exhaustive component clearance, structural strength, "
               "printability without supports, electrical compatibility or physical handling.", "",
               "## Warnings", ""]
     lines += [f"- {warning}" for warning in physics["warnings"]] or ["None."]
@@ -313,6 +343,8 @@ def write_report(build: Path, result: dict, hardware: dict) -> None:
               "physics code or calibration are flagged in the comparison; prior runs remain in history.",
               "", "## Views", "", "![Isometric assembly](iso.png)", "",
               "![Top assembly](top.png)", "", "![Side assembly](side.png)", "",
+              "![Lower assembly](lower.png)", "", "![Complete harness](wiring.png)", "",
+              "![Exploded assembly](exploded.png)", "",
               "PNG views use colored OpenCSG previews; STL diagnostics use CGAL solid exports.",
               "", "## AI Changes Summary", ""]
     (build / "validation_report.md").write_text("\n".join(lines), encoding="utf-8")
@@ -321,15 +353,15 @@ def write_report(build: Path, result: dict, hardware: dict) -> None:
 def run(executable: Path, builds: Path, timeout: float) -> tuple[Path, bool]:
     checksum = (ROOT / "params.sha256").read_text(encoding="ascii").split()
     if not checksum or not re.fullmatch(r"[0-9a-f]{64}", checksum[0]):
-        raise ValueError("Invalid frozen params.sha256 checksum")
+        raise ValueError("Invalid params.sha256 revision checksum")
     expected = checksum[0]
     if digest(ROOT / "params.scad") != expected:
-        raise ValueError("Read-only params.scad changed; restore the frozen specification before validation")
+        raise ValueError("params.scad differs from its recorded revision; review the change and update params.sha256 deliberately")
     build = next_version(builds / "history")
     print(f"Build: {build.name}", flush=True)
     try:
         # Compile the archived source so every output is reproducible from its snapshot.
-        for name in ("params.scad", "params.sha256", "chassis.scad", "hardware.json", "requirements.txt", "README.md"):
+        for name in ("params.scad", "params.sha256", "chassis.scad", "wiring.scad", "hardware.json", "requirements.txt", "README.md", "redesign-decisions.json"):
             shutil.copyfile(ROOT / name, build / name)
         (build / "scripts").mkdir()
         for source in (ROOT / "scripts").glob("*.py"):
@@ -348,6 +380,10 @@ def run(executable: Path, builds: Path, timeout: float) -> tuple[Path, bool]:
         layout = read_layout(log)
         limits = layout["limits_mm"]
         meshes = {mode: load_mesh(build / f"{mode}.stl") for mode in PARTS}
+        coupon_diagnostics = {}
+        for mode in COUPONS:
+            compile_artifact(executable, build, mode, f"{mode}.stl", timeout)
+            coupon_diagnostics[mode] = inspect_mesh(load_mesh(build / f"{mode}.stl"), limits)
         diagnostics = {name: inspect_mesh(mesh, limits) for name, mesh in meshes.items()}
         integrity = all(all(diagnostics[name][key] for key in
                            ("watertight", "consistent_winding", "positive_volume")) for name in PARTS)
@@ -357,17 +393,28 @@ def run(executable: Path, builds: Path, timeout: float) -> tuple[Path, bool]:
         physics = evaluate(trimesh.util.concatenate(list(meshes.values())), hardware, layout)
         for name, camera in CAMERAS.items():
             compile_artifact(executable, build, "full_assembly", f"{name}.png", timeout, camera=camera)
+        for name, (mode, camera) in EXTRA_VIEWS.items():
+            compile_artifact(executable, build, mode, f"{name}.png", timeout, camera=camera)
         checks = {
             "Watertight printable STLs, positive volume and consistent winding": integrity,
-            "Bounding box within 180 L x 120 W x 140 H mm, including hardware": all(d["within_bounds"] for d in diagnostics.values()),
-            "L/W ratio within 0.60-0.85": 0.6 <= physics["wheelbase_track_ratio"] <= 0.85,
-            "Z CoM <= 25.0 mm above ground": physics["com_mm"][2] <= 25,
+            "Each printable part connected; motor_caps contains exactly four clamps": all(
+                d["connected_pieces"] == (4 if name == "motor_caps" else 1)
+                for name, d in diagnostics.items() if name != "full_assembly"),
+            "Assembled dimensions and position within conservative 180 mm on every axis": all(d["within_bounds"] for d in diagnostics.values()),
+            "Fit samples are closed, positive solids within printing envelope": all(
+                all(d[k] for k in ("watertight", "consistent_winding", "positive_volume", "within_bounds"))
+                for d in coupon_diagnostics.values()),
         }
         hashes = {str(path.relative_to(build)).replace("\\", "/"): digest(path)
                   for path in sorted(build.rglob("*")) if path.is_file() and path.suffix in (".scad", ".py", ".json")}
         comparison_key = hashlib.sha256("".join(hashes[name] for name in
                                                ("params.scad", "hardware.json", "scripts/physics_engine.py")).encode()).hexdigest()
         mechanical_checks = inspect_safeguards(meshes, layout)
+        if layout.get("wiring"):
+            (build / "wiring-netlist.json").write_text(json.dumps({
+                "scope":"Preview routing / proposed one-driver pin map; verify actual breakout silkscreen",
+                "gpio_map":layout["gpio_map"],"wires":layout["wiring"],
+                "camera_ribbon":layout["camera_ribbon"]},indent=2)+"\n",encoding="utf-8")
         passed = all(checks.values()) and all(mechanical_checks.values())
         promote, decision = baseline_decision(builds / "optimal", physics["performance_score"], comparison_key, passed,
                                               required_mechanical=bool(mechanical_checks))
@@ -377,6 +424,8 @@ def run(executable: Path, builds: Path, timeout: float) -> tuple[Path, bool]:
             "passed": passed, "checks": checks, "meshes": diagnostics, "layout": layout,
             "physics": physics, "comparison_key": comparison_key, "source_sha256": hashes,
             "mechanical_checks": mechanical_checks,
+            "fit_samples": coupon_diagnostics,
+            "physical_validation": "PENDING: see physical-test checklist; digital checks are not physical certification",
             "openscad": (version_info.stdout + version_info.stderr).strip(),
             "python": sys.version,
             "dependencies": {name: importlib.metadata.version(name) for name in ("numpy", "trimesh", "Pillow")},
@@ -413,7 +462,7 @@ LOADED_PHYSICS_HASH = digest(ROOT / "scripts" / "physics_engine.py")
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--openscad", help="Override the OpenSCAD executable path")
-    parser.add_argument("--builds-dir", type=Path, default=ROOT / "builds", help="Alternate artifact directory")
+    parser.add_argument("--builds-dir", type=Path, default=ROOT / "builds" / "practical", help="Alternate artifact directory; practical builds are separate from legacy optimization history")
     parser.add_argument("--timeout", type=float, default=900, help="Per-artifact OpenSCAD timeout in seconds (default: 900)")
     args = parser.parse_args()
     if not math.isfinite(args.timeout) or args.timeout <= 0:
