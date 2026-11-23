@@ -1,0 +1,154 @@
+{
+  "updated": "2026-11-23",
+  "phase": "Implemented practical-prototype-2: fixed battery lips/ties, Pi 5, complete preview harness",
+  "workflow": "User requested no further questions and authorized a test design. Apply grill-me/grilling internally to major choices, using evidence and failure checks. Physical validation remains pending.",
+  "accepted": {
+    "existing_hardware": "Accommodate the actual battery holder, converter, holeless driver, four motors and wheels.",
+    "priorities": "Balanced strength, usable clearance, assembly access, mass and center of mass; earlier optimization targets may be relaxed.",
+    "surface": "Nominally flat competition track with possible imperfections.",
+    "clearance_target_mm": {
+      "nominal_lowest_fitted_hardware": 8,
+      "minimum_physically_measured_loaded": 6
+    },
+    "motor_retention": "Positive locating surfaces and axial stops, removable screw clamp and direct-contact zip tie paths; provisional pending design review and fit/load testing.",
+    "electronics": "Removable mechanical carriers; broad converter underside keepout; driver retention without assumed PCB holes; accessible wiring.",
+    "manufacturing": "May specify material, print orientation and slicer settings; nuts, screws, clamps, ties and small hardware purchases allowed when justified by evidence and tests.",
+    "verification": "Small physical fit samples before full chassis reprint, followed by loaded clearance, bending, motor-slip and wheel-interference checks. Agent performs digital checks; user performs physical checks.",
+    "size_baseline": "Q11 accepted: current official 18 x 20 x 25 cm allowance governs; larger than previous envelope allowed when justified. Initial working design stays within 180 mm on every axis pending axis clarification.",
+    "battery_service": "Superseded: no removable gate or guaranteed quick side-service path; cut ties for removal.",
+    "battery_architecture": "User replaced removable gate/straps with fixed lips/ribs and two battery zip ties; whole holder shown as one 3S block.",
+    "power": "User-selected 3S battery (11.1 V nominal / 12.6 V full), XL4015 5.0\u20135.1 V to Pi 5, raw switched VM to one TB6612. Current/thermal verification pending.",
+    "controller_scope": "No firmware or coasting changes now. Intended future PWM cap ~50%, 15\u201320 kHz, 150\u2013250 ms acceleration ramp, 200\u2013300 ms reversal pause recorded only; no claim of zero driver risk.",
+    "wheel_attachment": "User confirms wheel-to-shaft connection is resolved; no redesign requested."
+  },
+  "dimension_conflict": {
+    "previously_accepted_project_limit_mm": {
+      "width": 120,
+      "length": 180,
+      "height": 140
+    },
+    "user_reported_source": "Competition rule",
+    "current_official_category_clause": "2.2.1.1",
+    "current_official_unlabeled_dimensions_mm": [
+      180,
+      200,
+      250
+    ],
+    "status": "Resolved by user Q11: adopt current official allowance. Axis labels remain unverified; initial every-axis 180 mm cap avoids relying on a dimension ordering."
+  },
+  "photo_estimates_not_final_print_dimensions_mm": {
+    "battery_holder_apparent": {
+      "length": 90,
+      "width_range": [
+        70,
+        75
+      ],
+      "height_range": [
+        18,
+        22
+      ]
+    },
+    "battery_candidate_test_envelope": [
+      95,
+      80,
+      25
+    ],
+    "converter_weak_footprint_estimate_ranges": [
+      [
+        60,
+        70
+      ],
+      [
+        40,
+        50
+      ]
+    ],
+    "limitations": "Phone ruler calibration, perspective and obscured boundaries prevent guaranteed fit; converter underside height and exact mounting dimensions remain unverified."
+  },
+  "pending": [
+    "Physical fit of photo-based pack dimensions, converter footprint/holes/underside, driver edges/headers, motor/shaft/hubs and connected harness.",
+    "Fit samples, loaded clearance >=6 mm, motor movement, battery service cycling, print stiffness/creep and real driving/current/temperature tests per README.",
+    "Competition software preparation and communication ambiguities require category-chair clarification only if relied upon; no messages have been sent.",
+    "Actual masses and controller/electrical current/thermal tests; none of the selected software precautions proves stall safety. Harness map is proposed for the later one-driver code update.",
+    "Actual rocker, connector/header order, cooler, cable diameters, bend radii and strain-relief hardware require fitting; preview routing is not an electrical certification."
+  ],
+  "official_rules_archive": "../rules/iro-vienna-2026-27/index.html",
+  "implemented": {
+    "geometry_mm": {
+      "deck": [
+        104,
+        176,
+        4
+      ],
+      "wheelbase": 130,
+      "track": 130,
+      "overall_width": 149,
+      "ground_clearance": 8,
+      "clear_between_decks": 35,
+      "battery_candidate": [
+        95,
+        80,
+        25
+      ]
+    },
+    "motor_retention": "M3\u00d720 cap screws; front axial stop changed to open 7 mm U-slot for vertical insertion and shaft clearance; existing beds/stops/two ties retained.",
+    "converter": "Removable slotted carrier, threaded 8 mm board spacers, broad underside and terminal envelopes; initial hole pitches remain unmeasured",
+    "driver": "M2\u00d715 carrier screws and M2\u00d712 retainer screws; central edge pads and offset arms avoid full eight-pin headers.",
+    "structure": "4 mm decks, 8 mm frame rails, upper ribs, continuous battery floor; PETG process proposed for physical tests",
+    "camera_and_pi": "Separate mast/pivot; Pi lifted above front connector/rim interference; wiring still requires actual harness test",
+    "fit_samples": [
+      "motor_fit_base",
+      "motor_fit_cap",
+      "battery_fit_gauge"
+    ],
+    "battery_retention": "Four fixed side lips, fore/aft ribs, two 300 \u00d7 3 mm ties, recessed underside runs preserve 8 mm nominal clearance; no gate or gate hardware.",
+    "preview": "Literal floating names; Pi 5 board/ports/GPIO/cooler proxy; 3S battery block; switch/star nodes; full routed power/control/motor harness and camera FPC; removed red disconnect. Wires/text excluded from print STLs."
+  },
+  "internal_challenges": [
+    {
+      "decision": "Low side-removable holder",
+      "challenge": "Can the whole holder travel through the wheel/motor opening with the upper deck fixed?",
+      "evidence": "80 mm holder envelope versus 87 mm nominal opening; check complete swept prism and remaining hardware, not only service endpoints."
+    },
+    {
+      "decision": "Raised motors and positive clamps",
+      "challenge": "Do ties contact the motor, do axial stops block terminals, and do screws project below the floor?",
+      "evidence": "Walls below crown, two separate tie paths, open terminal region, captive nut roofs and nominal under-head fastener lengths. Actual preload/terminal fit require the motor sample."
+    },
+    {
+      "decision": "Converter spacers and slots",
+      "challenge": "Will underside resistor/solder and fastening hardware collide or fall through oversized slots?",
+      "evidence": "8 mm gap, 3.5 mm slots plus 7 mm washers; narrow guarded pitch range avoids carrier screw interference. Specify female/female spacers and thin lower washers."
+    },
+    {
+      "decision": "Holeless driver restraint",
+      "challenge": "Does the retainer overlap headers or clamp components?",
+      "evidence": "Header-end clearance increased after review; support and top overlap restricted to short PCB edges. Physical component/lead clearances remain unknown."
+    },
+    {
+      "decision": "4 mm strengthened decks",
+      "challenge": "Are strength and turning capability actually demonstrated?",
+      "evidence": "Closed connected STL sections and material estimate are digitally checked. No structural or thermal proof; fit/load/drive tests remain mandatory, and the uncalibrated model flags pivot torque."
+    },
+    {
+      "decision": "Pi connector access",
+      "challenge": "Does the front plug envelope hit the raised rim?",
+      "evidence": "First digital pass found contact; raised Pi supports from 4 to 6 mm and specified longer M2.5 screws rather than accepting the collision."
+    },
+    {
+      "decision": "Open wheel-side shaft stop",
+      "challenge": "Can the body with its existing shaft drop in, and can the shaft rotate?",
+      "evidence": "Closed hole would obstruct vertical insertion. Open 7 mm U-slot; check 5 mm rotating envelope through eight millimetres of insertion travel against exported lower STL."
+    },
+    {
+      "decision": "Full harness routing",
+      "challenge": "Do real insulation diameters pass through plastic or tires?",
+      "evidence": "All net paths exported from SCAD; check centerline plus insulation offsets, camera FPC width, tire rotation envelopes, and required electrical edges. Fit actual connectors and tie-downs before release."
+    },
+    {
+      "decision": "Driver retainer and fasteners",
+      "challenge": "Are M2 and M3 mixed up, and do the actual eight-pin headers touch the top bars?",
+      "evidence": "Driver carrier/retainer consistently M2 (2.3 mm bores); motor caps M3 (3.3 mm bores). Offset retainer arms leave the full header ends open."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "assumptions": "Practical test prototype: all masses and motor/friction values remain UNMEASURED planning inputs. Battery holder provisionally 220 g (sensitivity range 140-260 g), converter 28 g, fasteners 28 g, wiring and straps 12 g. These are not measured or manufacturer verified. Solid PETG density assumed 1.27 g/cm3; slicer infill changes mass. Four 35 mm nylon female-female M3 deck spacers estimated at 1 g each. One holeless TB6612 board feeds two motors per channel; electrical/current/thermal suitability is NOT validated. Motor torque/RPM/friction inherited as uncalibrated examples. Digital geometry PASS is not physical fitness certification.",
+  "plastic_density_g_cm3": 1.27,
+  "payload_mass_g": 401.0,
+  "component_masses_g": {
+    "battery": 220.0,
+    "pi4": 46.0,
+    "buck": 28.0,
+    "camera": 5.0,
+    "motor_-1_-1": 9.0,
+    "motor_-1_1": 9.0,
+    "motor_1_-1": 9.0,
+    "motor_1_1": 9.0,
+    "wheel_-1_-1": 5.0,
+    "wheel_-1_1": 5.0,
+    "wheel_1_-1": 5.0,
+    "wheel_1_1": 5.0,
+    "driver_center": 2.0,
+    "standoff_-1_-1": 1.0,
+    "standoff_-1_1": 1.0,
+    "standoff_1_-1": 1.0,
+    "standoff_1_1": 1.0,
+    "fasteners": 28.0,
+    "wiring_straps": 12.0
+  },
+  "motor_count": 4,
+  "motor_no_load_rpm": 300.0,
+  "motor_stall_torque_nm": 0.02,
+  "drivetrain_efficiency": 0.75,
+  "longitudinal_friction": 0.8,
+  "lateral_friction": 0.6,
+  "rolling_resistance": 0.03
+}

@@ -1,0 +1,1 @@
+RuntimeError: OpenSCAD failed for top_plate.stl; see /mnt/windows/Users/viniw/dev/projects/autonomous-driving-car/iroc-chassis/builds/practical/history/v001/top_plate.log

@@ -1,0 +1,73 @@
+{
+  "updated": "2026-11-23",
+  "phase": "Requirements interview; CAD implementation awaits shared understanding",
+  "workflow": "Use grill-me/grilling to challenge major decisions against evidence; ask user for unsettled preferences. Do not claim physical validation from CAD/software checks.",
+  "accepted": {
+    "existing_hardware": "Accommodate the actual battery holder, converter, holeless driver, four motors and wheels.",
+    "priorities": "Balanced strength, usable clearance, assembly access, mass and center of mass; earlier optimization targets may be relaxed.",
+    "surface": "Nominally flat competition track with possible imperfections.",
+    "clearance_target_mm": {
+      "nominal_lowest_fitted_hardware": 8,
+      "minimum_physically_measured_loaded": 6
+    },
+    "motor_retention": "Positive locating surfaces and axial stops, removable screw clamp and direct-contact zip tie paths; provisional pending design review and fit/load testing.",
+    "electronics": "Removable mechanical carriers; broad converter underside keepout; driver retention without assumed PCB holes; accessible wiring.",
+    "manufacturing": "May specify material, print orientation and slicer settings; nuts, screws, clamps, ties and small hardware purchases allowed when justified by evidence and tests.",
+    "verification": "Small physical fit samples before full chassis reprint, followed by loaded clearance, bending, motor-slip and wheel-interference checks. Agent performs digital checks; user performs physical checks.",
+    "size_baseline": "Q11 accepted: current official 18 x 20 x 25 cm allowance governs; larger than previous envelope allowed when justified. Initial working design stays within 180 mm on every axis pending axis clarification.",
+    "battery_service": "Q12 accepted: remove/replace whole battery assembly without removing upper deck or disturbing electronics; accessible restraint release and disconnect."
+  },
+  "dimension_conflict": {
+    "previously_accepted_project_limit_mm": {
+      "width": 120,
+      "length": 180,
+      "height": 140
+    },
+    "user_reported_source": "Competition rule",
+    "current_official_category_clause": "2.2.1.1",
+    "current_official_unlabeled_dimensions_mm": [
+      180,
+      200,
+      250
+    ],
+    "status": "Resolved by user Q11: adopt current official allowance. Axis labels remain unverified; initial every-axis 180 mm cap avoids relying on a dimension ordering."
+  },
+  "photo_estimates_not_final_print_dimensions_mm": {
+    "battery_holder_apparent": {
+      "length": 90,
+      "width_range": [
+        70,
+        75
+      ],
+      "height_range": [
+        18,
+        22
+      ]
+    },
+    "battery_candidate_test_envelope": [
+      95,
+      80,
+      25
+    ],
+    "converter_weak_footprint_estimate_ranges": [
+      [
+        60,
+        70
+      ],
+      [
+        40,
+        50
+      ]
+    ],
+    "limitations": "Phone ruler calibration, perspective and obscured boundaries prevent guaranteed fit; converter underside height and exact mounting dimensions remain unverified."
+  },
+  "pending": [
+    "Battery orientation, extraction direction and placement relative to motors; upper-deck removal is prohibited for battery service.",
+    "Wheelbase, deck separation, converter/Pi positions and camera visibility.",
+    "Fastener recesses and tie routing compatible with ground clearance and motor seat height.",
+    "Structural sections, material/process and quantitative load/deflection/retention acceptance criteria.",
+    "Actual component fit, masses and wire/connector envelopes.",
+    "Competition software preparation and communication ambiguities require category-chair clarification if relied upon."
+  ],
+  "official_rules_archive": "../rules/iro-vienna-2026-27/index.html"
+}

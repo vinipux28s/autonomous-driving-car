@@ -1,0 +1,19 @@
+{
+  "note": "v008 reuses v007 STL exports: only preview annotation modules changed, which are unreachable in printable modes and guarded by $preview. All six PNG views were rendered again; all digital mesh/clearance checks were rerun.",
+  "previous_chassis_sha256": "1ff3b1c9b81b2de22e0204c056adc8da2fbf1fa8057dfc062ac201bc59621f10",
+  "current_chassis_sha256": "e0f4dc18fa868fc1a223a42bfdb4f9395660f2bdbf8a91d0419dd8a6ec1b1b2d",
+  "cached_stl_sha256": {
+    "battery_fit_gauge.stl": "2bce5cc770f06992dfa634c71a07950d1825e1c1c24221e371dbb751d244c7c4",
+    "bottom_plate.stl": "58b3f5066cc236aa93f98925e43161d5db5a1c8c70ae7448c5cf1883717688fb",
+    "buck_carrier.stl": "1a62d5ae43cd18bb5441365749c7831a5c7e958103367305fb1558f8c97debf4",
+    "camera_carrier.stl": "4096f7b793bff8a5fe23bf2cc925d2ff84eb423c533fd092b7a7ab2a48a76daf",
+    "camera_mast.stl": "e7abf049ed0c37732ad7aeab6dd4d27a916072e7ca49a2a123ff53a3c3e6e47e",
+    "driver_carrier.stl": "fc281da0e8cb8aa72ed8c9de64c767f8b5df3e5c4cc7dd7ab9cdfe5d42c542e9",
+    "driver_retainer.stl": "820e2330364701780998ddf91a7f421a086d2bff4bfe1a730968d964dedb4729",
+    "motor_caps.stl": "f212cfded760e8445f5ee537f27a98957544173a0e71933c5034503e6cfa9348",
+    "motor_fit_base.stl": "28f479e4a29cd82de19d39ec4386384c274e9b4f0b0813ac77bd25bcd27f7bb0",
+    "motor_fit_cap.stl": "8c00a02cefb95b8936d3493b59b78161ec47e3df63f3a8a88bc261e24fd0fc00",
+    "top_plate.stl": "b85c07621b7c2dc298c4c1694d23f5b34e5c09acac73450cd7be0ad37af3eefd"
+  },
+  "independent_bottom_reexport": "Final-source STL with show_wiring=false/show_labels=false has identical vertex coordinates, surface area, volume and bounds to the cached STL; coplanar triangulation ordering may differ."
+}

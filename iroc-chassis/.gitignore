@@ -1,4 +1,6 @@
 __pycache__/
 *.py[cod]
 .venv/
-builds/
+# Track practical prototypes while ignoring other build outputs.
+/builds/*
+!/builds/practical/

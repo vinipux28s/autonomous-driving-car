@@ -1,0 +1,1 @@
+Export process terminated externally (SIGTERM) while rendering side.png. Valid completed artifacts reused only after exact source hash comparison in v007. This directory is not a completed validation.
