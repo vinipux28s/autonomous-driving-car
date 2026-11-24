@@ -109,6 +109,7 @@ def verify():
     return {"passed": all(case["passed"] for case in cases.values()),
             "environment": {"platform": platform(), "python": python_version(), "opencv": cv2.__version__},
             "cases": cases,
-            "limits": ["Raspberry Pi 4 throughput and physical motor/camera operation require on-device verification.",
+            "limits": ["Raspberry Pi 5 throughput, PWM timing and physical motor/camera operation require on-device verification.",
+                       "Simulation caps requested PWM but does not model GPIO ramps, motor current, wheel stalls or thermal limits; motor adapter tests use GPIO doubles.",
                        "Synthetic toy pedestrian classification uses blue silhouette contours; arbitrary pedestrians require calibrated templates or a local detector.",
                        "Wheel checks measure contact point centers; tire width and chassis slip are not modeled."]}

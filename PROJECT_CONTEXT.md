@@ -1,6 +1,6 @@
 # Autonomous driving car — project handoff
 
-State captured on **23 November 2026**, Europe/Sofia. This is the document to read after a context reset. It records the implemented design, the user's decisions, unresolved work, and the evidence needed to continue without repeating earlier mistakes.
+Mechanical state captured on **23 November 2026**; controller state updated on **24 November 2026**, Europe/Sofia. This is the document to read after a context reset. It records the implemented design, the user's decisions, unresolved work, and the evidence needed to continue without repeating earlier mistakes.
 
 ## 1. Read this first
 
@@ -8,7 +8,7 @@ The project combines a Python/OpenCV autonomous-driving simulator/controller wit
 
 **The current printable chassis is build `v010`, revision `practical-prototype-2`.** It uses printed motor cradles, screw caps, and zip ties. The latest discussion about metal front brackets and an integral rear motor saddle is a **proposal only**. It has not replaced the current CAD, STLs, validation, or shopping list.
 
-**Digital validation passed; physical acceptance remains pending.** The current electrical plan is Pi 5, three series cells, XL4015, and one TB6612FNG feeding two parallel motors per channel. The Python controller still implements the older two-driver/four-channel arrangement. Do not connect the physical car on the assumption that the code already matches the preview.
+**Digital validation passed; physical acceptance remains pending.** The current electrical plan is Pi 5, three series cells, XL4015, and one TB6612FNG feeding two parallel motors per channel. On 24 November the controller was updated for the one-driver map, explicit Pi 5 lgpio factory, 50% duty limit, 10 kHz PWM, acceleration/deceleration ramps, and reversal delay. Actual Pi timing, motor current, and thermal behavior remain untested; matching GPIO assignments does not certify electrical suitability.
 
 | Need | Current location |
 | --- | --- |
@@ -31,7 +31,7 @@ At the beginning of this handoff task, Git was clean on `main`, **one commit ahe
 - Proceed with authorized work and make concrete, reviewable results. The user became frustrated by repeated questions and explicitly said: **“Stop asking me questions, it is too much.”** Resolve routine choices from the repository and prior decisions.
 - The user requested `$grill-me` and `$grilling` to challenge important decisions, including the assistant's own reasoning. Only `grilling` was available in the skill catalog. Apply the intent through internal stress-testing: consider insertion, tolerances, screw engagement, printing, wheel rotation, loads, maintenance, and actual tests. This does not authorize another long questionnaire after the user's later instruction.
 - Favor a practical, balanced design over an attractive theoretical optimization. Support important choices with dimensions, manufacturer evidence where applicable, geometry checks, and physical tests. A lower center of mass is desirable, but screws touching the floor and an unusable battery bay are unacceptable.
-- Current focus is the **chassis**. The user explicitly deferred controller/firmware changes. Preserve software requirements and incompatibilities without silently implementing them.
+- Firmware work was initially deferred during the chassis task. On **24 November 2026**, the user explicitly authorized updating the controller for the agreed hardware and limits, then **committing and pushing** the result. Mechanical bracket work is still a proposal.
 - The user has resolved wheel-to-shaft attachment and said not to worry about it. Do not reopen that design unnecessarily.
 - “Labels” means **literal floating text near components in the OpenSCAD preview**, with an obvious attachment to the component. Source comments alone do not satisfy it.
 - The user wants realistic cables and every planned connection in the SCAD preview. Preview wires and text must stay out of printable STLs.
@@ -277,15 +277,15 @@ Nominal preview insulation diameters are 2.2 mm for power trunks, 1.8 mm for Pi 
 
 The battery is one block. No individual cells, former third-slot jumper, or removable red disconnect block remain in the current preview. Transparent boxes, when enabled, are **connector/access clearance envelopes**. They are not printed enclosures or extra hardware.
 
-### Deferred electrical/software requirements
+### Electrical/software requirements and current implementation
 
 The user selected these intended future behaviors: approximately 50% motor PWM ceiling at full 3S, 15–20 kHz PWM, 150–250 ms acceleration ramps, 200–300 ms pause before reversal, and power cutoff when stuck. Earlier requests also describe a 350–400 ms stop ramp and coasting; the user asked not to change stop behavior during chassis work.
 
-These intentions are **not implemented by the CAD work and are not proof of driver/motor safety**. At 12.6 V, 50% duty gives a simple 6.3 V time average, while current depends on winding resistance/inductance, back-EMF, load, switching behavior, and stall conditions. At 20 kHz the period is 50 microseconds; at 50% duty the ON time is 25 microseconds. Neither a claim that soft-start halves current nor a claim of zero driver risk has been established. Two parallel stalled motors may exceed a channel's thermal/current capability. The cited 1.2 A continuous / 3.2 A peak figures are chip limits under stated conditions, not a measured guarantee for this breakout and load.
+The 24 November software update implements the 50% cap, 200 ms acceleration, 375 ms ordinary deceleration, 250 ms reversal neutral time, and 250 ms command watchdog. The Pi 5 lgpio backend is limited to **10 kHz**, not the originally proposed 15–20 kHz. Hazard/pause/EOF/cleanup stops coast immediately. Mechanical stall detection remains unimplemented because no validated wheel/current/vision feedback criterion exists. These features are **not proof of driver/motor safety**. At 12.6 V, 50% duty gives a simple 6.3 V time average, while current depends on winding resistance/inductance, back-EMF, load, switching behavior, and stall conditions. At 20 kHz the period is 50 microseconds; at 50% duty the ON time is 25 microseconds. Neither a claim that soft-start halves current nor a claim of zero driver risk has been established. Two parallel stalled motors may exceed a channel's thermal/current capability. The cited 1.2 A continuous / 3.2 A peak figures are chip limits under stated conditions, not a measured guarantee for this breakout and load.
 
-The user also supplied Pi 5 non-PD/GPIO power configuration notes: `usb_max_current_enable=1` in `/boot/firmware/config.txt` and `PSU_MAX_CURRENT=5000` in bootloader EEPROM. They have **not been applied or verified** in this work. Check official Pi documentation before implementing them; settings do not establish an XL4015 module's sustained output or GPIO connector capacity.
+The user also supplied Pi 5 non-PD/GPIO power configuration notes: `usb_max_current_enable=1` in `/boot/firmware/config.txt` and `PSU_MAX_CURRENT=5000` in bootloader EEPROM. Official Pi power documentation was checked during the controller update, but the application does **not** edit boot files or EEPROM. These settings declare supply capacity; they do not establish an XL4015 module's sustained output or GPIO connector capacity.
 
-Use a Pi 5-compatible GPIO stack such as `gpiozero` with an appropriate `lgpio` factory or `lgpio` directly when firmware work resumes. Do not assume the current backend selection, requested high PWM frequency, or timing precision has already been tested on RP1. No selected fuse/BMS/current-monitor design was added to the chassis as an established requirement; actual protection remains unresolved.
+The adapter now explicitly selects `gpiozero.pins.lgpio.LGPIOFactory`, with optional `gpio_chip` override for RP1 numbering differences. Actual timing/jitter have not been tested on RP1. `lgpio.tx_pwm` documents a 10 kHz ceiling; requesting 15–20 kHz fails configuration validation rather than silently falling back. No selected fuse/BMS/current-monitor design was added to the chassis as an established requirement; actual protection remains unresolved.
 
 ## 10. Latest motor-bracket discussion
 
@@ -413,14 +413,14 @@ This is a local Python application with a native OpenCV diagnostic window, not a
 | `autocar/camera.py` | Frame-provider protocol, synthetic projection, video/camera/Picamera2 sources |
 | `autocar/perception.py` | HSV masks, lane extraction/fits, geometry, gated candidate classification |
 | `autocar/behavior.py` | Priority behavior tree, latches, missing-lane hold, PID |
-| `autocar/hardware.py` | Existing TB6612 backend, ultrasonic interface, watchdog, cleanup |
+| `autocar/hardware.py` | Two-channel TB6612 backend, MotorRamp, explicit Pi 5 lgpio factory, optional ultrasonic, watchdog, cleanup |
 | `autocar/config.py` | Frozen validated configuration and camera calibration inputs |
 | `autocar/view.py` | Native diagnostic viewport; runtime colors in `PALETTE` use OpenCV BGR |
 | `autocar/validation.py` | Deterministic driving/mission acceptance and rendering benchmark |
-| `tests/test_system.py` | Software regression suite |
+| `tests/test_system.py`, `tests/test_hardware.py` | Software and deterministic motor-safety regression suites |
 | `reports/` | Recorded verification evidence |
 
-`PRODUCT.md` and the root `README.md` contain older Pi 4/two-driver hardware descriptions. They explain the software's inherited implementation but do not override the user's current Pi 5/one-driver plan. `DESIGN.md` concerns the native software UI, not the mechanical model.
+`PRODUCT.md` and the root `README.md` now describe Pi 5, one driver, ramps, the 50% limit, and the supported 10 kHz PWM frequency. Older validated CAD/package snapshots may still say controller work was deferred; that was their historical state, not the current Python implementation. `DESIGN.md` concerns the native software UI, not the mechanical model.
 
 ### Simulation and behavior
 
@@ -432,7 +432,7 @@ Behavior priority is **EmergencyStop → BarrierWait → MissingLaneHold → PID
 
 Partial markings once caused a bad extrapolated steering correction before a gap; the hold then preserved that wrong command. The fix requires adequate forward support/confidence and consecutive reliable recovery frames. Restart an already running simulator to load changed code.
 
-### Software geometry is not calibrated to current CAD
+### Software geometry and physical profile
 
 | Quantity | Software default | Current CAD/planning model |
 | --- | --- | --- |
@@ -442,27 +442,25 @@ Partial markings once caused a bad extrapolated steering correction before a gap
 | Camera height | **120 mm** | Current camera assembly differs; measure optical center |
 | Camera pitch | 25° | Starting 25° |
 
+`config.example.json` now provides **0.0215 m wheel radius, 0.13 m track, and 0.10 m/s cruise** for the physical chassis. Its retained 110 RPM and 0.12 m camera height still need measurement. Bare `Config()` retains the legacy simulation geometry in the table, so historical runs remain comparable. Both profiles use the new duty cap.
+
 `Config` defaults derive equal-axis focal length from 120° diagonal FOV when explicit horizontal/vertical calibration is absent. `config.example.json` supplies 95° horizontal and 70° vertical FOV. Neither nominal lens labeling nor a simulation image establishes actual calibration. Do not silently copy unmeasured CAD model values into software as if calibrated.
 
-### Existing motor backend conflicts with the new wiring
+### Current Pi 5 motor backend
 
-The current `TB6612FNG` class implements **two boards, four independent channels**, using three pins per motor plus shared STBY:
+The active backend implements **one TB6612FNG, two channels**: `left=(5,6,12)`, `right=(21,26,13)`, and `standby=22` in BCM numbering. Each channel feeds its physical motor pair in parallel. The old `front_left/rear_left/front_right/rear_right` configuration keys and `drive_4wd` API are removed; old JSON fails validation. The 24 November update intentionally breaks that obsolete interface.
 
-| Existing channel | BCM direction 1 / direction 2 / PWM |
-| --- | --- |
-| Front left | 5 / 6 / 12 |
-| Rear left | 16 / 20 / 18 |
-| Front right | 21 / 26 / 13 |
-| Rear right | 19 / 25 / 17 |
-| Shared STBY | 22 |
+`Config` contains `motor_max_pwm=.50`, `motor_pwm_frequency=10000`, `motor_acceleration_s=.20`, `motor_deceleration_s=.375`, `motor_reverse_pause_s=.25`, and `motor_watchdog_s=.25`. The behavior tree preserves the left/right ratio while saturating to `floor(255*cap)` (127 by default). The hardware adapter independently clamps signed input targets to the configured duty cap, which cannot be raised beyond 50%. It clamps rather than multiplying every command by 0.5.
 
-Optional ultrasonic configuration uses trigger 23 and echo 24. Its physical presence/mounting has not been confirmed in the current chassis wiring model.
+`MotorRamp` applies elapsed-time slew and reversal protection independently per side. A 100 Hz worker updates GPIO without blocking vision. Ordinary `drive(0,0)` ramps down; `stop()` immediately coasts. Runtime hazards, lane-loss timeout, pause, EOF, and shutdown use immediate stops. Reversal ramps to zero, waits 250 ms, then starts the opposite direction. An explicit stop preserves the last powered direction and neutral timestamp, so stop-then-reverse cannot bypass the delay. A delayed worker limits the next ramp step.
 
-The backend validates 13 distinct motor/STBY pins, defaults to **1000 Hz PWM**, and accepts −255…255 commands. `drive(left,right)` duplicates each side across two separate channels; `drive_4wd(fl,rl,fr,rr)` allows independent channels. It does **not** yet implement one TB6612 with parallel pairs, a 50% ceiling, acceleration ramps, a 15–20 kHz verified Pi 5 backend, or the requested reversal pause.
+With one side idle and the other running, the idle channel has IN1=IN2=LOW and PWM=HIGH for high impedance, per Toshiba's truth table. This idle PWM-high state is not powered motor duty. With both idle, shared STBY is LOW. GPIO faults latch a worker failure, attempt immediate standby, and surface to the command caller. The command watchdog also stops immediately; a late command refresh first clears stale output rather than resuming at the old duty.
 
-A 250 ms watchdog stops the output when commands cease. Locking protects drive/stop/cleanup, and standby is disabled during updates and for zero commands. Resources are closed on EOF, exceptions, and ordinary shutdown paths. This does not guarantee a stop on SIGKILL, power faults, or an unresponsive processor; software tests use fake pins. An electrical STBY fail-safe arrangement remains actual-hardware work.
+The adapter creates an explicit `LGPIOFactory`, passes it to all seven outputs, closes pins before its owned factory, and accepts `gpio_chip` for RP1 numbering differences. Check `gpiodetect` for pinctrl-rp1 if automatic selection fails (recent kernels commonly use 0, older images 4). `lgpio` provides software-timed PWM up to **10 kHz**; a 15–20 kHz backend has not been implemented. No automatic fallback to legacy RPi.GPIO or pigpio occurs.
 
-Do not run `--hardware` against the proposed harness until this mismatch is deliberately resolved. The application permits hardware output only for live `camera`/`csi` modes, not simulation or recorded-video playback.
+`ultrasonic_enabled=false` is the default because the current physical harness does not include that sensor. When enabled, trigger 23 and echo 24 use an explicit lgpio factory too; level shifting is still required for a 5 V echo. Without a sensor, unknown range keeps visual classification enabled.
+
+`driver.applied_duty` exposes signed ramped duty. Runtime PWM diagnostics/telemetry are requested capped commands, not measured speeds. The watchdog detects missing commands, not a mechanical stall while commands continue. Tests use GPIO doubles; real current, thermal suitability, timing and the electrical STBY fail-safe still require bench work. Hardware output is accepted only in live camera/CSI modes.
 
 ### Useful software commands
 
@@ -486,6 +484,8 @@ Window controls: Space pauses/resumes with zero output while paused; R resets si
 
 ### Recorded software evidence
 
+The **24 November 2026** controller update passed **31 unit tests** and **all seven acceptance cases** on Linux x86-64 / Python 3.12.16 / OpenCV 4.14.0. The 160 s default course covered 25.597 m with four reacquisitions and 7.55 mm maximum center offset; render capacity was 260.1 FPS, p95 4.297 ms. See [the current report](reports/pi5-verification.json), [unit-test log](reports/pi5-tests.txt), and [evidence guide](reports/README.md). These validate capped simulator commands and the adapter with GPIO doubles, not real Pi timing/current, physical motor ramps, or stall detection. The following table preserves the earlier historical results.
+
 Read [reports/README.md](reports/README.md) with the JSON reports. These are development-host results, not Pi 5 or physical-car tests.
 
 | Run | Recorded outcome |
@@ -495,7 +495,7 @@ Read [reports/README.md](reports/README.md) with the JSON reports. These are dev
 | 2026-10-21 gap fix, Windows 11 / Python 3.14 / OpenCV 4.14 | **16 tests passed**. 160 s default course, 25.6008 m, four gap reacquisitions, max center offset 7.55 mm; 15 cm gap had 74 constant nonzero hold ticks. All six navigation/mission cases passed. |
 | Latest recorded render benchmark | **Failed**: 32.7 FPS mean capacity, p95 39.254 ms. Another simulator window was running; load was not isolated. Full verification correctly returned failure. |
 
-The original departure was frame 3009, **50.17 simulated seconds**, just beyond the older 50 s acceptance run. Do not shorten validation back below that regression. Do not summarize the latest software verification as wholly passing just because navigation passed. Current source tests and physical timing must be rerun when their relevant code changes; these historical figures are not freshly measured in the handoff task.
+The original departure was frame 3009, **50.17 simulated seconds**, just beyond the older 50 s acceptance run. Do not shorten validation back below that regression. That October run remains a failure; the later November run passed all seven checks. Current source tests and physical timing must be rerun when their relevant code changes; these historical figures are not freshly measured in the handoff task.
 
 ## 15. Pending physical acceptance and next work
 
@@ -512,7 +512,7 @@ The following are **prototype acceptance checks**, not completed tests or additi
 
 The immediate conversation before this handoff was a request for the assistant's suggested motor securing approach. The answer favored the **conditional front bracket + integral rear saddle + backup tie** arrangement described above. The user has not subsequently instructed a bracket CAD implementation. Do not assume that a recommendation automatically replaced the current build.
 
-For the next explicit implementation request, make the smallest change that solves the accepted problem, challenge it internally, and carry it through sources, affected coupons, validation, oriented exports, package, and BOM. Keep the driver-PCB retainer distinct from motor mounting. Preserve the fixed-coordinate label solution and the two battery ties. Keep firmware deferred unless the user changes that scope.
+For the next explicit mechanical implementation request, make the smallest change that solves the accepted problem, challenge it internally, and carry it through sources, affected coupons, validation, oriented exports, package, and BOM. Keep the driver-PCB retainer distinct from motor mounting. Preserve the fixed-coordinate label solution and the two battery ties. The 24 November firmware update is separately authorized; it does not authorize the bracket redesign or changes to validated CAD snapshots.
 
 ## 16. Reset checklist
 
@@ -522,6 +522,6 @@ Before continuing after a reset:
 2. Open the current editable CAD and `output/chassis-wired-prototype/START-HERE.md`; confirm whether a newer build now supersedes v010.
 3. Distinguish actual measurements and completed physical tests from the planning inputs above. Update this document when new evidence arrives.
 4. Use `iroc-chassis/README.md` and current sources for mechanics, the archived originals for rule wording, and software source for actual controller behavior. Old README hardware prose, optimizer scores, and generated illustrations are weaker evidence.
-5. Make only the work the user has asked for. Do not rebuild unchanged CAD, alter firmware during a chassis-only task, purchase parts, contact others, or commit/publish merely because this document describes possible next steps.
+5. Make only the work the user has asked for. Do not rebuild unchanged CAD, purchase parts, contact others, or commit/publish merely because this document describes possible next steps. The explicit 24 November request does authorize committing and pushing that controller update.
 
-This handoff adds context only. It does not change CAD, meshes, wiring, firmware, or the status of pending physical tests.
+The 24 November controller update changes Python/configuration/tests and current documentation. CAD, meshes, the archived wiring preview, and the pending status of physical tests remain unchanged. Practical build outputs are tracked through the corrected `iroc-chassis/.gitignore`; legacy build outputs remain ignored.

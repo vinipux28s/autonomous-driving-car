@@ -2,8 +2,6 @@ import json
 from math import pi, sin, cos
 from pathlib import Path
 import tempfile
-import threading
-import time
 import types
 import unittest
 from unittest.mock import patch
@@ -175,7 +173,7 @@ class PerceptionAndTreeTests(unittest.TestCase):
         self.assertGreater(left, right)  # Road lies right; turn clockwise.
         for omega in (-100, 100):
             pair = b.motor_command(.2, omega)
-            self.assertLessEqual(max(abs(x) for x in pair), 255)
+            self.assertLessEqual(max(abs(x) for x in pair), 127)
 
     def test_all_mission_objects_stop_and_recover(self):
         from autocar.validation import mission
@@ -245,150 +243,39 @@ class AdapterTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_settings(path)
             for settings in ([], {"pins": {"left": [5, 6]}}, {"pins": {"echo": 5}},
-                             {"pins": {"rear_left": [16, 20]}},
+                             {"pins": {"left": [5, 6, 13]}},
                              {"pins": {"rear_right": [19, 25, 18]}}):
                 path.write_text(json.dumps(settings))
                 with self.assertRaises(ValueError):
                     load_settings(path)
 
-    def test_tb6612_direction_pwm_watchdog_and_cleanup(self):
-        from autocar.hardware import TB6612FNG
-
-        class Pin:
-            def __init__(self, pin, initial_value=0, frequency=None):
-                self.pin, self.value, self.closed = pin, initial_value, False
-                self.frequency = frequency
-
-            def on(self):
-                self.value = 1
-
-            def off(self):
-                self.value = 0
-
-            def close(self):
-                self.closed = True
-
-        fake = types.SimpleNamespace(DigitalOutputDevice=Pin, PWMOutputDevice=Pin)
-        with patch.dict("sys.modules", {"gpiozero": fake}):
-            driver = TB6612FNG(timeout=.04)
-            try:
-                self.assertEqual({name: tuple(pin.pin for pin in channel) for name, channel in driver.channels.items()}, {
-                    "front_left": (5, 6, 12), "rear_left": (16, 20, 18),
-                    "front_right": (21, 26, 13), "rear_right": (19, 25, 17)})
-                self.assertEqual(driver.standby.pin, 22)
-                driver.drive(128, -255)
-                for name in ("front_left", "rear_left"):
-                    a1, a2, pwm = driver.channels[name]
-                    self.assertEqual((a1.value, a2.value), (True, False))
-                    self.assertAlmostEqual(pwm.value, 128/255)
-                    self.assertEqual(pwm.frequency, 1000)
-                for name in ("front_right", "rear_right"):
-                    a1, a2, pwm = driver.channels[name]
-                    self.assertEqual((a1.value, a2.value, pwm.value), (False, True, 1))
-                driver.drive_4wd(255, -128, 64, 0)
-                for expected, channel in zip((255, -128, 64, 0), driver.channels.values()):
-                    self.assertEqual((channel[0].value, channel[1].value), (expected > 0, expected < 0))
-                    self.assertAlmostEqual(channel[2].value, abs(expected)/255)
-                self.assertEqual(driver.standby.value, 1)
-                time.sleep(.09)
-                self.assertEqual(driver.standby.value, 0)
-                self.assertTrue(all(pwm.value == 0 for _, _, pwm in driver.channels.values()))
-                driver.drive(100, 100)
-                with self.assertRaises(ValueError):
-                    driver.drive_4wd(100, 100, float("nan"), 100)
-                self.assertEqual(driver.standby.value, 0)
-                driver.drive_4wd(0, 0, 0, 0)
-                self.assertTrue(all(pin.value == 0 for pin in driver.devices))
-                driver.drive_4wd(80, -80, 80, -80)
-            finally:
-                driver.close()
-            self.assertTrue(all(pin.closed for pin in driver.devices))
-            self.assertTrue(all(pin.value == 0 for pin in driver.devices))
-            self.assertFalse(driver.thread.is_alive())
-            driver.close()
-            with self.assertRaises(RuntimeError):
-                driver.drive_4wd(10, 10, 10, 10)
-
-    def test_live_runtime_uses_four_channel_mapping_and_keeps_pair_commands(self):
+    def test_live_runtime_uses_one_driver_and_optional_ultrasonic(self):
         frame = SyntheticCamera(World(gap=0), Vehicle()).read()
         with patch("autocar.app.CSICamera") as camera, patch("autocar.hardware.TB6612FNG") as motor, \
                 patch("autocar.hardware.Ultrasonic") as sensor:
             camera.return_value.read.return_value = frame
-            sensor.return_value.read.return_value = None
-            runtime = Runtime(mode="csi", hardware=True)
+            config = Config()
+            runtime = Runtime(config=config, mode="csi", hardware=True)
             try:
-                motor.assert_called_once_with(front_left=(5, 6, 12), rear_left=(16, 20, 18),
-                                              front_right=(21, 26, 13), rear_right=(19, 25, 17), standby=22)
-                sensor.assert_called_once_with(echo=24, trigger=23)
+                motor.assert_called_once_with(left=(5, 6, 12), right=(21, 26, 13),
+                                              standby=22, config=config)
+                sensor.assert_not_called()
                 runtime.step()
                 self.assertNotEqual(runtime.command, (0, 0))
+                self.assertLessEqual(max(map(abs, runtime.command)), 127)
                 motor.return_value.drive.assert_called_once_with(*runtime.command)
+                runtime.stop()
+                motor.return_value.stop.assert_called_once()
+                camera.return_value.read.return_value = None
+                self.assertIsNone(runtime.step())
+                self.assertEqual(motor.return_value.stop.call_count, 2)
             finally:
                 runtime.close()
             motor.return_value.close.assert_called_once()
-
-    def test_motor_allocation_failure_and_concurrent_close_release_all_pins(self):
-        from autocar.hardware import TB6612FNG
-        created = []
-        fail_setup = True
-
-        class Pin:
-            def __init__(self, pin, initial_value=0, frequency=None):
-                if fail_setup and pin == 13:
-                    raise OSError("PWM allocation failed")
-                self.closed = False
-                self.value = initial_value
-                created.append(self)
-
-            @property
-            def value(self):
-                return self._value
-
-            @value.setter
-            def value(self, value):
-                if self.closed:
-                    raise RuntimeError("Access to a closed GPIO pin")
-                self._value = value
-
-            def on(self):
-                self.value = 1
-
-            def off(self):
-                self.value = 0
-
-            def close(self):
-                self.closed = True
-
-        with patch.dict("sys.modules", {"gpiozero": types.SimpleNamespace(DigitalOutputDevice=Pin, PWMOutputDevice=Pin)}):
-            with self.assertRaises(OSError):
-                TB6612FNG()
-            self.assertTrue(created)
-            self.assertTrue(all(pin.closed for pin in created))
-            fail_setup = False
-            driver = TB6612FNG()
-            errors = []
-            ready = threading.Barrier(4)
-
-            def update():
-                ready.wait()
-                for _ in range(100):
-                    try:
-                        driver.drive_4wd(100, -100, 50, -50)
-                    except RuntimeError as exc:
-                        if str(exc) != "Motor driver is closed":
-                            errors.append(str(exc))
-                        return
-
-            workers = [threading.Thread(target=update) for _ in range(3)]
-            for worker in workers:
-                worker.start()
-            ready.wait()
-            driver.close()
-            for worker in workers:
-                worker.join(timeout=1)
-                self.assertFalse(worker.is_alive())
-            self.assertEqual(errors, [])
-            self.assertTrue(all(pin.closed for pin in created))
+            sensor.return_value.read.return_value = None
+            runtime = Runtime(config=Config(ultrasonic_enabled=True, gpio_chip=0), mode="csi", hardware=True)
+            sensor.assert_called_once_with(echo=24, trigger=23, gpio_chip=0)
+            runtime.close()
 
     def test_simulation_requires_neither_gpio_nor_picamera2(self):
         with patch.dict("sys.modules", {"gpiozero": None, "picamera2": None}):

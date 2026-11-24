@@ -55,8 +55,10 @@ class Runtime:
                 from .hardware import TB6612FNG, Ultrasonic
                 pins = pins or {}
                 self.motor = TB6612FNG(**{name: pins.get(name, default) for name, default in DEFAULT_MOTOR_PINS.items()},
-                                      standby=pins.get("standby", DEFAULT_STANDBY_PIN))
-                self.sensor = Ultrasonic(echo=pins.get("echo", 24), trigger=pins.get("trigger", 23))
+                                      standby=pins.get("standby", DEFAULT_STANDBY_PIN), config=config)
+                if config.ultrasonic_enabled:
+                    self.sensor = Ultrasonic(echo=pins.get("echo", 24), trigger=pins.get("trigger", 23),
+                                             gpio_chip=config.gpio_chip)
         except BaseException:
             self.close()
             raise
@@ -71,7 +73,10 @@ class Runtime:
         observation = self.perception.process(frame, distance)
         self.command = self.engine.tick(observation, dt)
         if self.motor:
-            self.motor.drive(*self.command)
+            if self.command == (0, 0):
+                self.motor.stop()
+            else:
+                self.motor.drive(*self.command)
         if self.vehicle:
             self.vehicle.drive(*self.command)
             self.vehicle.step(dt)
@@ -82,7 +87,7 @@ class Runtime:
     def stop(self):
         self.command = (0, 0)
         if self.motor:
-            self.motor.drive(0, 0)
+            self.motor.stop()
         if self.vehicle:
             self.vehicle.drive(0, 0)
 
@@ -138,7 +143,7 @@ def load_settings(path):
     wiring = {name: pins.get(name, default) for name, default in DEFAULT_MOTOR_PINS.items()}
     all_pins = validate_motor_pins(wiring, pins.get("standby", DEFAULT_STANDBY_PIN))
     all_pins.extend([pins.get("echo", 24), pins.get("trigger", 23)])
-    if any(type(pin) is not int or not 0 <= pin <= 27 for pin in all_pins) or len(set(all_pins)) != 15:
+    if any(type(pin) is not int or not 0 <= pin <= 27 for pin in all_pins) or len(set(all_pins)) != 9:
         raise ValueError("Motor and ultrasonic BCM pins must be distinct integers in [0, 27]")
     return Config(**{k: v for k, v in data.items() if k != "pins"}), pins
 

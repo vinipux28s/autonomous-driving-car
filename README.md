@@ -152,81 +152,126 @@ evidence permits that release when an obstacle disappears and range becomes clea
 These color/contour heuristics assume the documented toy scene and are sensitive
 to lighting and occlusion; they are not a general road-pedestrian detector.
 
-## Frame providers and Raspberry Pi
+## Frame providers and Raspberry Pi 5
 
-`FrameProvider` exposes `read() -> BGR ndarray | None` and `close()`. `None` means
-EOF or capture failure and stops motor output. Providers are interchangeable:
+`--mode video --source recording.avi` replays video; `--mode camera --source 0`
+opens a USB camera; `--mode csi` uses Picamera2 for the IMX219 on the Pi 5.
+The camera uses the Pi 5-compatible 22-to-15-pin cable. Picamera2 `RGB888`
+produces OpenCV-compatible BGR arrays ([official format implementation](https://github.com/raspberrypi/picamera2/blob/main/picamera2/request.py)).
 
-```sh
-python -m autocar --mode video --source recording.avi
-python -m autocar --mode camera --source 0
-python -m autocar --mode csi
-```
-
-Recorded video and USB capture are resized to the configured dimensions. Source
-frames should have the same aspect ratio and camera calibration. Video processing
-is paced to the configured control rate, rather than preserving arbitrary input
-file timestamps. Monitor mode computes PWM without accessing GPIO.
-
-For a Raspberry Pi OS installation, use OS packages for Picamera2 and OpenCV when
-available. A virtual environment with `--system-site-packages` can use those
-camera packages. Install the local package with `--no-deps` when OpenCV/NumPy are
-already provided by the OS, and install gpiozero for motor/sensor operation.
+On Raspberry Pi OS, install the OS camera/GPIO packages, create a virtual
+environment that can see them, and install this project:
 
 ```sh
+sudo apt install python3-venv python3-picamera2 python3-gpiozero python3-lgpio gpiod
+python3 -m venv --system-site-packages .venv
+. .venv/bin/activate
 python -m pip install -e ".[hardware]"
 python -m autocar --mode csi --hardware --config config.example.json
 ```
 
-Picamera2 is an optional OS-level dependency and is imported only in CSI mode.
-The `RGB888` format produces OpenCV-compatible BGR arrays, as described in the
-[official Picamera2 format table](https://github.com/raspberrypi/picamera2/blob/main/picamera2/request.py).
+`--hardware` requires a live `camera` or `csi` source. Simulation and recorded
+video never drive GPIO. GPIO imports remain optional for desktop simulation.
+The adapter explicitly uses `gpiozero.pins.lgpio.LGPIOFactory`; it does not fall
+back to legacy `RPi.GPIO` or pigpio on Pi 5. `lgpio` uses software-timed PWM.
+Check `gpiodetect` for the **pinctrl-rp1** controller: set `gpio_chip` to its
+number (commonly 0 on recent kernels, 4 on older images) if factory auto-selection
+chooses the wrong device. The example's `null` uses gpiozero's detection.
+See the [factory documentation](https://gpiozero.readthedocs.io/en/stable/_modules/gpiozero/pins/lgpio.html).
 
-`--hardware` is accepted only with a live `camera` or `csi` source, and explicitly
-routes commands to two TB6612FNG boards. Simulation and recorded video cannot drive hardware.
-The default wiring uses BCM numbering:
+### One driver and two parallel motor pairs
 
-| TB6612FNG / sensor connection | BCM GPIO |
-| --- | --- |
-| Driver 1: AIN1 / AIN2 / PWMA (front left) | 5 / 6 / 12 |
-| Driver 1: BIN1 / BIN2 / PWMB (rear left) | 16 / 20 / 18 |
-| Driver 2: AIN1 / AIN2 / PWMA (front right) | 21 / 26 / 13 |
-| Driver 2: BIN1 / BIN2 / PWMB (rear right) | 19 / 25 / 17 |
-| Shared STBY on both boards | 22 |
-| Ultrasonic trigger / echo | 23 / 24 |
+Only **one TB6612FNG** is active; the second board is a spare. Channel A drives
+front-left and rear-left motors in parallel. Channel B drives the right pair;
+match the right motor terminal polarity for their mirrored mounting. Verify the
+breakout silkscreen rather than assuming all modules have the same header order.
 
-`TB6612FNG.drive(left, right)` applies each side's speed to both of its wheels.
-`drive_4wd(fl, rl, fr, rr)` controls the four wheels independently. Speeds use
-`[-255, 255]`, mapped to gpiozero PWM duty cycles `[0, 1]`. The named channel
-attributes are `front_left`, `rear_left`, `front_right`, and `rear_right`.
-The driver uses software-capable `PWMOutputDevice` outputs on all four PWM pins,
-including GPIO 17, at 1000 Hz by default (`pwm_frequency` in the constructor).
-This mapping does not use PCA9685 or I2C.
+| Driver connection | BCM GPIO | Physical header pin |
+| --- | --- | --- |
+| AIN1 / AIN2 / PWMA, left pair | 5 / 6 / 12 | 29 / 31 / 32 |
+| BIN1 / BIN2 / PWMB, right pair | 21 / 26 / 13 | 40 / 37 / 33 |
+| STBY | 22 | 15 |
+| VCC / GND | 3.3 V / common ground | 1 / 6 or 9 |
+| Optional ultrasonic trigger / echo | 23 / 24 | 16 / 18 |
 
-The adapter disables shared standby before changing direction, starts disabled,
-and drives standby low when all wheels stop. Commands, watchdog stops, and
-cleanup use the same lock. The watchdog waits for the command's 250 ms deadline,
-rather than polling at intervals beyond that timeout; OS scheduling can add
-latency, so this is not a hardware-real-time guarantee. It zeros all four PWM
-outputs and directions if updates stop. `close()` stops all wheels, joins the
-watchdog, and releases all 13 GPIO devices; repeated calls are safe. Allocation
-failures release pins already acquired. A watchdog thread can stop motors while
-capture is blocked. Process termination or power loss still requires an external
-STBY pull-down / physical stop arrangement; software cleanup cannot handle SIGKILL.
-Use the motor supply, common ground, driver current capacity, and sensor voltage
-interface appropriate to the actual chassis. The
-[gpiozero DistanceSensor documentation](https://gpiozero.readthedocs.io/en/stable/api_input.html#distancesensor-hc-sr04)
-describes echo level shifting and distance measurement. No echo is treated as
-unknown range so classification stays enabled.
+`pins.left` and `pins.right` replace the old four named channels in JSON.
+`drive_4wd` has been removed because parallel motors cannot be controlled
+independently. `TB6612FNG.drive(left, right)` still accepts signed `[-255, 255]`
+commands. The physical wheels share each channel's output, not four GPIO PWM
+channels. Old configuration keys fail validation rather than being ignored.
 
-`config.example.json` contains calibration values and all pin assignments. Start
-with wheel radius / RPM and camera calibration, then tune gains at a low speed.
-The assumed 3.25 cm wheel radius, 110 RPM, 0.16 m/s cruise speed, and PID gains
-are implementation defaults, not measurements from a supplied physical chassis.
-Unknown settings, conflicting pins, invalid PWM, and invalid timesteps are rejected.
-`--pedestrian-template target.png` optionally enables local grayscale template
-matching inside the proximity gate; provide a nonconstant target template taken
-with the physical camera. Template matching has limited scale/pose robustness.
+### 3S motor limits and stops
+
+| Setting | Default | Meaning |
+| --- | ---: | --- |
+| `motor_max_pwm` | 0.50 | Absolute powered duty limit; may be lowered, cannot exceed 50% |
+| `motor_pwm_frequency` | 10000 Hz | Maximum supported by the lgpio PWM API |
+| `motor_acceleration_s` | 0.20 s | Zero-to-cap ramp time |
+| `motor_deceleration_s` | 0.375 s | Cap-to-zero ordinary ramp time |
+| `motor_reverse_pause_s` | 0.25 s | Neutral wait after reaching zero before reversing |
+| `motor_watchdog_s` | 0.25 s | Command silence deadline for immediate stop |
+
+The behavior tree scales both sides together at saturation and emits at most
+`floor(255 * motor_max_pwm)` (127 by default). The GPIO adapter independently
+caps direct callers to 50% duty, including negative/reverse commands. Commands
+are **clamped, not multiplied by 0.5**. A background worker ramps both channels;
+`drive()` returns without sleeping so vision and hazard detection continue.
+A delayed worker limits each ramp step rather than jumping to full output.
+`driver.applied_duty` exposes the actual signed ramped duty; PWM diagnostics and
+telemetry show the requested capped command, not measured wheel speed.
+
+An ordinary `drive(0, 0)` ramps down. `stop()`, camera EOF, pause, detected hazards,
+lane-loss timeout, watchdog expiry, invalid commands, and close immediately
+coast; emergency responses do not wait through a 375 ms ramp. Reversal always
+ramps to zero and waits 250 ms, including after an immediate stop. If only one
+side stops, that channel uses IN1=IN2=LOW and PWM=HIGH for high impedance while
+the other side runs. This idle PWM-high state is **not powered motor duty**.
+With both sides stopped, shared STBY is LOW and all outputs are reset. PWM LOW
+alone would short-brake the motor ([Toshiba truth table](https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf?did=10660&prodName=TB6612FNG)).
+
+The requested 15–20 kHz cannot be provided by `LGPIOFactory`:
+[lgpio `tx_pwm`](https://abyz.me.uk/lg/py_lgpio.html#tx_pwm) specifies a maximum
+of **10 kHz**. Configuration rejects higher values rather than silently reducing
+them. Reaching 15–20 kHz requires a separately implemented/tested RP1 hardware
+PWM backend. Current timing and jitter have not been measured on the Pi.
+
+### Power, proximity, and calibration
+
+Battery is **3S: 11.1 V nominal / 12.6 V full**. Post-switch battery positive feeds
+VM and XL4015 IN+; all grounds are common. The XL4015's 5.0–5.1 V output powers
+the Pi via physical pins 2/4 with ground returns 6/9; Pi 3.3 V powers driver VCC.
+Neither the PWM cap nor soft-start measures/limits current or detects a mechanical
+stall. Paired motor stall current and sustained converter/driver temperatures
+still require bench tests. The watchdog detects missing commands, not a jammed
+wheel while valid commands continue. Software cannot guarantee motor/driver
+safety on 3S or handle SIGKILL/power loss; retain an external STBY pull-down and
+physical power-off path.
+
+For GPIO/non-PD power, configure the Pi itself only after confirming the supply
+and wiring capacity. Official documentation describes `PSU_MAX_CURRENT` in the
+bootloader configuration for GPIO supplies and `usb_max_current_enable=1` in
+`/boot/firmware/config.txt` to raise the peripheral allowance. These declare
+capacity; they do not create it. The application does not edit EEPROM or boot
+files. See [Raspberry Pi power configuration](https://www.raspberrypi.com/documentation/computers/configuration.html)
+and the [Pi 5 power-delivery note](https://pip-assets.raspberrypi.com/categories/685-app-notes-guides-whitepapers/documents/RP-009856-WP-1-USB%20Power%20delivery%20on%20Raspberry%20Pi%205.pdf).
+
+The preview harness does not include an ultrasonic sensor, so
+`ultrasonic_enabled=false` by default. Enable it only with a fitted sensor and
+appropriate echo level shifting. Without it, unknown range keeps visual
+classification enabled. See [gpiozero DistanceSensor](https://gpiozero.readthedocs.io/en/stable/api_input.html#distancesensor-hc-sr04).
+
+`config.example.json` is the chassis starting profile: **43 mm wheels, 130 mm
+track**, and 0.10 m/s cruise. The retained 110 RPM and 120 mm camera height are
+uncalibrated starting inputs, not measurements. `Config()` without that file
+retains the legacy simulator geometry (65 mm wheels, 160 mm track) so recorded
+simulation comparisons remain meaningful; both profiles enforce the new PWM cap.
+Measure RPM, camera height/intrinsics, and actual motor polarity, then tune at
+low speed. The CAD model's 300 RPM input is also unmeasured and is not silently
+copied into firmware. GPIO tests use doubles, not connected hardware.
+
+`--pedestrian-template target.png` enables local grayscale template matching
+inside the proximity gate; it has limited scale/pose robustness. Stall detection
+from real wheel/vision feedback remains future work.
 
 ## Verification
 
@@ -251,7 +296,7 @@ window timing check measures presentation. `reports/verification.json` records t
 initial development host results; `reports/gap-fix-verification.json` records the
 latest gap regression run, including its failed rendering budget check with
 another simulator window open. `reports/native-interaction.json` records the original window
-interaction and presentation check. Performance varies with machine load. Raspberry Pi 4
+interaction and presentation check. Performance varies with machine load. Raspberry Pi 5
 throughput, physical camera exposure/calibration, braking distance, sensor
 behavior, and motor polarity still require on-device verification.
 

@@ -1,5 +1,28 @@
 # Verification evidence
 
+## Pi 5 / single-driver controller — 2026-11-24
+
+`pi5-verification.json` records the capped controller's seven passing acceptance
+cases on Linux x86-64, Python 3.12.16, OpenCV 4.14.0. The 160-second course
+covered 25.597 m with four gap reacquisitions and 7.55 mm maximum center offset.
+All wheel contact points stayed inside. The 15 cm gap retained a constant,
+nonzero drive command for 74 ticks. Light, barrier and pedestrian stop/recovery
+checks passed. Render capacity was 260.1 FPS, p95 4.297 ms versus 16.667 ms.
+This measures viewport composition, not OS window presentation or Pi throughput.
+
+`pi5-tests.txt` records **31 passing tests**, including the new two-channel map,
+explicit lgpio factory, hard 50% ceiling, startup/deceleration ramps, reversal
+neutral interval, immediate coast, command watchdog, stale-command recovery,
+allocation failure, worker failure, and concurrent shutdown. Motion timing tests
+use a deterministic clock; GPIO tests use doubles. No Pi or live motors were
+connected. The software PWM backend is deliberately limited to 10 kHz by lgpio;
+15–20 kHz and real current/thermal/stall validation are not claimed.
+
+Default simulation geometry is retained for historical comparisons. The
+updated physical example separately uses 43 mm wheels and a 130 mm track;
+its RPM and camera inputs remain unmeasured. The simulator enforces the command
+cap but does not simulate the hardware adapter's ramp/reversal dynamics.
+
 ## Gap behavior regression — 2026-10-21
 
 Windows 11, Python 3.14.0, OpenCV 4.14.0. `gap-fix-verification.json` contains

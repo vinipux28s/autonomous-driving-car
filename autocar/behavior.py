@@ -140,7 +140,9 @@ class BehaviorEngine:
     def motor_command(self, velocity, omega):
         left = velocity-omega*self.config.wheel_track/2
         right = velocity+omega*self.config.wheel_track/2
-        scale = max(1.0, abs(left)/self.config.max_wheel_speed, abs(right)/self.config.max_wheel_speed)
+        limit = int(255*self.config.motor_max_pwm)
+        ceiling = self.config.max_wheel_speed*limit/255
+        scale = max(1.0, abs(left)/ceiling, abs(right)/ceiling)
         return tuple(round(v/scale/self.config.max_wheel_speed*255) for v in (left, right))
 
     def tick(self, observation, dt):

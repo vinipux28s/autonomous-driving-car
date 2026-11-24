@@ -1,0 +1,36 @@
+test_allocation_failure_closes_devices_before_factory (test_hardware.GPIOTests.test_allocation_failure_closes_devices_before_factory) ... ok
+test_one_driver_map_factory_cap_and_coasting_side (test_hardware.GPIOTests.test_one_driver_map_factory_cap_and_coasting_side) ... ok
+test_real_worker_watchdog_and_concurrent_close (test_hardware.GPIOTests.test_real_worker_watchdog_and_concurrent_close) ... ok
+test_watchdog_invalid_commands_and_late_refresh_stop (test_hardware.GPIOTests.test_watchdog_invalid_commands_and_late_refresh_stop) ... ok
+test_worker_fault_propagates_and_disables_output (test_hardware.GPIOTests.test_worker_fault_propagates_and_disables_output) ... ok
+test_immediate_stop_cannot_bypass_reversal_guard (test_hardware.RampTests.test_immediate_stop_cannot_bypass_reversal_guard) ... ok
+test_reverse_requires_ramp_down_and_neutral_wait (test_hardware.RampTests.test_reverse_requires_ramp_down_and_neutral_wait) ... ok
+test_startup_cap_and_deceleration (test_hardware.RampTests.test_startup_cap_and_deceleration) ... ok
+test_worker_delay_cannot_jump_to_full_power (test_hardware.RampTests.test_worker_delay_cannot_jump_to_full_power) ... ok
+test_invalid_limits_and_legacy_wiring_fail_before_gpio (test_hardware.SettingsTests.test_invalid_limits_and_legacy_wiring_fail_before_gpio) ... ok
+test_csi_rgb888_bgr_frame_and_cleanup (test_system.AdapterTests.test_csi_rgb888_bgr_frame_and_cleanup) ... ok
+test_csi_startup_failure_closes_camera (test_system.AdapterTests.test_csi_startup_failure_closes_camera) ... ok
+test_hardware_requires_live_camera_and_unknown_settings_fail (test_system.AdapterTests.test_hardware_requires_live_camera_and_unknown_settings_fail) ... ok
+test_live_runtime_uses_one_driver_and_optional_ultrasonic (test_system.AdapterTests.test_live_runtime_uses_one_driver_and_optional_ultrasonic) ... ok
+test_simulation_requires_neither_gpio_nor_picamera2 (test_system.AdapterTests.test_simulation_requires_neither_gpio_nor_picamera2) ... ok
+test_video_provider_eof_and_runtime_stop (test_system.AdapterTests.test_video_provider_eof_and_runtime_stop) ... ok
+test_all_mission_objects_stop_and_recover (test_system.PerceptionAndTreeTests.test_all_mission_objects_stop_and_recover) ... ok
+test_default_gap_is_safe_on_second_lap (test_system.PerceptionAndTreeTests.test_default_gap_is_safe_on_second_lap) ... ok
+test_missing_lane_holds_last_turn_then_stops (test_system.PerceptionAndTreeTests.test_missing_lane_holds_last_turn_then_stops) ... ok
+test_motor_mix_sign_and_saturation (test_system.PerceptionAndTreeTests.test_motor_mix_sign_and_saturation) ... ok
+test_partial_gap_edges_do_not_generate_steering (test_system.PerceptionAndTreeTests.test_partial_gap_edges_do_not_generate_steering) ... ok
+test_proximity_gate_and_pixel_lane_error (test_system.PerceptionAndTreeTests.test_proximity_gate_and_pixel_lane_error) ... ok
+test_roi_and_both_red_hue_bands (test_system.PerceptionAndTreeTests.test_roi_and_both_red_hue_bands) ... ok
+test_tree_priority_latching_and_clearance (test_system.PerceptionAndTreeTests.test_tree_priority_latching_and_clearance) ... ok
+test_weak_or_flashing_lane_does_not_reset_blind_driving_timeout (test_system.PerceptionAndTreeTests.test_weak_or_flashing_lane_does_not_reset_blind_driving_timeout) ... ok
+test_camera_ground_projection_roundtrip (test_system.PhysicsAndCameraTests.test_camera_ground_projection_roundtrip) ... ok
+test_elevated_objects_are_pixels_and_have_specified_heights (test_system.PhysicsAndCameraTests.test_elevated_objects_are_pixels_and_have_specified_heights) ... ok
+test_horizon_masks_are_finite_and_match_frame_bounds (test_system.PhysicsAndCameraTests.test_horizon_masks_are_finite_and_match_frame_bounds) ... ok
+test_imx219_axis_calibration_and_ground_homography (test_system.PhysicsAndCameraTests.test_imx219_axis_calibration_and_ground_homography) ... ok
+test_invalid_input_is_rejected (test_system.PhysicsAndCameraTests.test_invalid_input_is_rejected) ... ok
+test_straight_reverse_and_exact_differential_arc (test_system.PhysicsAndCameraTests.test_straight_reverse_and_exact_differential_arc) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 22.699s
+
+OK

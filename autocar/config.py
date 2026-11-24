@@ -28,9 +28,25 @@ class Config:
     ki: float = 0.15
     kd: float = 0.25
     lookahead: float = 0.16
+    motor_max_pwm: float = 0.50
+    motor_pwm_frequency: float = 10000
+    motor_acceleration_s: float = 0.20
+    motor_deceleration_s: float = 0.375
+    motor_reverse_pause_s: float = 0.25
+    motor_watchdog_s: float = 0.25
+    gpio_chip: int | None = None
+    ultrasonic_enabled: bool = False
 
     def __post_init__(self):
         for name, value in vars(self).items():
+            if name == "ultrasonic_enabled":
+                if type(value) is not bool:
+                    raise ValueError("ultrasonic_enabled must be a boolean")
+                continue
+            if name == "gpio_chip":
+                if value is not None and (type(value) is not int or value < 0):
+                    raise ValueError("gpio_chip must be a nonnegative integer or null")
+                continue
             if name in ("camera_horizontal_fov_deg", "camera_vertical_fov_deg") and value is None:
                 continue
             if isinstance(value, bool) or not isinstance(value, Real) or not isfinite(value):
@@ -41,6 +57,13 @@ class Config:
             value = getattr(self, name)
             if not isfinite(value) or value <= 0:
                 raise ValueError(f"{name} must be finite and positive")
+        if not 1/255 <= self.motor_max_pwm <= .50:
+            raise ValueError("motor_max_pwm must lie in [1/255, 0.50] for the 3S motor supply")
+        if not .1 <= self.motor_pwm_frequency <= 10000:
+            raise ValueError("lgpio PWM frequency must lie in [0.1, 10000] Hz; 15-20 kHz needs another backend")
+        for name in ("motor_acceleration_s", "motor_deceleration_s", "motor_reverse_pause_s", "motor_watchdog_s"):
+            if getattr(self, name) <= 0:
+                raise ValueError(f"{name} must be positive")
         if any(type(value) is not int for value in (self.width, self.height, self.fps)):
             raise ValueError("Frame dimensions and frame rate must be integers")
         if self.width < 64 or self.height < 48 or self.fps <= 0:
