@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autonomous Driving Car — IROC Vienna 2026/27 Project Showcase</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #273449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+    }
+    .nav-links { display: flex; gap: 20px; font-size: 0.9rem; color: var(--muted); flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Layout */
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 72px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h1 { font-size: clamp(2.1rem, 4vw, 3.3rem); line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 16px; }
+    h2 { font-size: 1.85rem; letter-spacing: -0.015em; margin-bottom: 10px; }
+    h3 { font-size: 1.15rem; margin-bottom: 8px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .lead { color: var(--muted); font-size: 1.08rem; max-width: 720px; margin-bottom: 28px; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 72px;
+      background: radial-gradient(circle at 75% 20%, rgba(56, 189, 248, 0.12), transparent 55%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 40px;
+      align-items: center;
+    }
+    @media (max-width: 920px) { .hero-grid { grid-template-columns: 1fr; } }
+    .hero-img-wrap {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      background: var(--surface);
+    }
+    .hero-img-wrap img { width: 100%; display: block; cursor: zoom-in; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .badge.ok { border-color: rgba(34, 197, 94, 0.45); color: #86efac; background: rgba(34, 197, 94, 0.1); }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); text-decoration: none; }
+    .btn.primary { background: var(--accent); color: #082f49; border-color: var(--accent); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-top: 40px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .kpi-val { font-size: 1.7rem; font-weight: 800; color: var(--accent); line-height: 1.15; }
+    .kpi-val.green { color: var(--green); }
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-label { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+
+    /* Video Theater */
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .video-stage {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      padding: 16px;
+    }
+    .video-stage video {
+      width: 100%;
+      max-height: 660px;
+      border-radius: 12px;
+      background: #000;
+      display: block;
+      margin: 0 auto;
+    }
+    .video-meta {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Galleries */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+      background: #0f172a;
+    }
+    .card img.contain { object-fit: contain; background: #f8fafc; }
+    .card-body { padding: 16px 18px; }
+    .card-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+    .card-tag.red { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .card-tag.green { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .card-tag.amber { background: rgba(245, 158, 11, 0.16); color: #fde68a; }
+    .card-tag.purple { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+
+    /* Diagrams & Tables */
+    .diagram-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .diagram-frame img { width: 100%; height: auto; display: block; border-radius: 10px; cursor: zoom-in; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: #cbd5e1; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.85em;
+    }
+    .pill-pass {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); }
+
+    footer {
+      padding: 36px 0 56px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand"><span class="brand-dot"></span> Autonomous Driving Car &middot; IROC 2026/27</div>
+      <nav class="nav-links">
+        <a href="#demo">Ultimate Demo</a>
+        <a href="#missions">Missions</a>
+        <a href="#hardware">Hardware v009</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#telemetry">Telemetry</a>
+        <a href="#bom">BOM &amp; Specs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow">28th International Robot Olympiad &middot; Vienna</span>
+            <h1>Autonomous Robot Driving Platform</h1>
+            <p class="lead">
+              A complete 4WD differential-drive autonomous robot engineered for IROC Vienna 2026/27:
+              two-tier 3D-printed PETG chassis (<code>v009</code>/<code>v010</code>), Raspberry Pi 5,
+              wide-angle IMX219-120 vision, reactive OpenCV behavior tree, and deterministic metric simulation.
+            </p>
+            <div class="badges">
+              <span class="badge ok">31/31 Unit Tests PASS</span>
+              <span class="badge ok">7/7 Acceptance PASS</span>
+              <span class="badge ok">35/35 CAD Checks PASS</span>
+              <span class="badge">149 &times; 176 &times; 116.7 mm</span>
+              <span class="badge">Pi 5 &middot; lgpio 10 kHz</span>
+            </div>
+            <div class="cta-row">
+              <a class="btn primary" href="#demo">Watch Ultimate Demo</a>
+              <a class="btn" href="#hardware">Inspect Hardware Gallery</a>
+              <a class="btn" href="i2v-kit/PROMPTS.md">AI Video Upgrade Kit</a>
+            </div>
+          </div>
+          <div class="hero-img-wrap">
+            <img src="photos/hero-3q-front.png" alt="Assembled v009 Autonomous Driving Car" data-zoom />
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-val green">100%</div>
+            <div class="kpi-label">Wheels inside 20 cm lane across full mission run</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">7.47 mm</div>
+            <div class="kpi-label">Peak centerline offset during 4-mission run</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val amber">2.45 ms</div>
+            <div class="kpi-label">Mean perception + PID control tick (&gt;290 FPS)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">621.5 g</div>
+            <div class="kpi-label">Estimated total vehicle mass (208.5 g PETG)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val green">8 STLs</div>
+            <div class="kpi-label">Watertight oriented print files (11 parts + 3 coupons)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ULTIMATE DEMO VIDEO THEATER -->
+    <section id="demo">
+      <div class="container">
+        <span class="eyebrow">Ultimate Project Demo</span>
+        <h2>Full Autonomous Run on DIY Cardboard IROC Track</h2>
+        <p class="lead">
+          Switch between the 16:9 widescreen split-screen showcase, the 9:16 overhead cardboard-track run
+          (driven directly by real <code>autocar</code> kinematics and behavior tree telemetry), and the raw 60 FPS OpenCV simulator capture.
+        </p>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-src="videos/ultimate-demo-showcase.mp4" data-caption="16:9 Ultimate Showcase — Handheld Phone Footage + Synchronized Live autocar OpenCV Vision HUD &amp; Telemetry">
+            Ultimate Showcase (16:9)
+          </button>
+          <button class="tab-btn" data-src="videos/ultimate-demo-phone.mp4" data-caption="Raw Handheld Phone Cut — Pure Continuous Smartphone Recording with Original Motor &amp; Servo Audio (Zero Overlays)">
+            Handheld Phone Cut (Raw)
+          </button>
+          <button class="tab-btn" data-src="videos/simulator-full-mission.mp4" data-caption="60 FPS Pure OpenCV Simulator — Full 33.8 s Deterministic Run Across All Four IROC Missions (Zero Lane Penalties)">
+            Live Simulator Capture (60 FPS)
+          </button>
+        </div>
+
+        <div class="video-stage">
+          <video id="demoPlayer" controls playsinline preload="metadata" poster="photos/hero-3q-front.png">
+            <source src="videos/ultimate-demo-showcase.mp4" type="video/mp4" />
+          </video>
+          <div class="video-meta">
+            <span id="videoCaption">16:9 Ultimate Showcase — Handheld Phone Footage + Synchronized Live autocar OpenCV Vision HUD &amp; Telemetry</span>
+            <span>Generate phone clips via <code>docs/showcase/i2v-kit/PROMPTS.md</code> &rarr; <code>scripts/assemble_i2v_demo.py</code></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION GALLERY -->
+    <section id="missions">
+      <div class="container">
+        <span class="eyebrow">IROC Vienna 2026/27 Mission Validation</span>
+        <h2>Every Required Autonomous Behavior</h2>
+        <p class="lead">
+          Demonstrating compliance with official IROC clauses on a homemade matte-black corrugated cardboard arena with 2 cm white electrical-tape lane boundaries spaced 20 cm apart.
+        </p>
+
+        <div class="gallery-grid">
+          <article class="card">
+            <img src="missions/mission-01-barrier.png" alt="Start Blockbar Mission" data-zoom />
+            <div class="card-body">
+              <span class="card-tag amber">Clause 3.4.3 / 5.2</span>
+              <h3>Blockbar Gate Recognition</h3>
+              <p>Car initializes behind the 20 cm orange/white striped barrier (2.5 cm height), latches <code>Barrier wait</code>, and accelerates smoothly only after the gate opens.</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="missions/mission-02-traffic-light.png" alt="Red Traffic Light Stop" data-zoom />
+            <div class="card-body">
+              <span class="card-tag red">Clause 3.4.1 / 5.1.3.1</span>
+              <h3>Crosswalk Red Light Stop</h3>
+              <p>Dual-band HSV top-ROI detector latches <code>Emergency stop</code> on the elevated 8 cm RGB lamp, halting cleanly before the white zebra crosswalk with zero overlap.</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="missions/mission-02b-traffic-light-green.png" alt="Green Traffic Light Resume" data-zoom />
+            <div class="card-body">
+              <span class="card-tag green">Clause 3.4.1</span>
+              <h3>Green Signal Clear &amp; Resume</h3>
+              <p>Red stop remains strictly latched until a verified green signal is observed, releasing the latch and driving smoothly across the crosswalk while ignoring broad stripes.</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="missions/mission-03-pedestrian.png" alt="LEGO Pedestrian Emergency Stop" data-zoom />
+            <div class="card-body">
+              <span class="card-tag">Clause 3.4.2 / 5.1.3.3</span>
+              <h3>Sudden LEGO Pedestrian Stop</h3>
+              <p>Within the <code>&lt;20 cm</code> proximity gate, contour classification triggers instant coasting stop before the 4.5 cm LEGO minifigure, resuming only after 3 clear frames.</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="missions/mission-04-gap-curve.png" alt="15 cm Lane Discontinuity Gap" data-zoom />
+            <div class="card-body">
+              <span class="card-tag purple">Clause 3.3.3 / 5.1.3.6</span>
+              <h3>15 cm Lane Discontinuity Hold</h3>
+              <p><code>Missing lane hold</code> locks the last reliable differential command across unmarked gaps, rejecting noisy edge fragments until 3 consecutive reliable lane fits return.</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="../viewport.png" alt="OpenCV Diagnostic Viewport" data-zoom />
+            <div class="card-body">
+              <span class="card-tag green">Real-Time CV Pipeline</span>
+              <h3>Bird-View Quadratic Lane Fit</h3>
+              <p>Asymmetric Top/Bottom ROI split + metric homography projects 7–18.5 cm near-field road markings into a rectified bird-eye frame for smooth PID steering.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HARDWARE GALLERY -->
+    <section id="hardware">
+      <div class="container">
+        <span class="eyebrow">Mechanical Design &middot; Revision practical-prototype-2 (v009 / v010)</span>
+        <h2>Hardware &amp; CAD Engineering Gallery</h2>
+        <p class="lead">
+          Two-tier 4 mm PETG architecture featuring integral N20 motor cradles with open 7 mm shaft reliefs, recessed underside zip-tie channels, 8 mm XL4015 standoffs, and an M2 edge-clamped TB6612FNG carrier.
+        </p>
+
+        <div class="gallery-grid">
+          <article class="card">
+            <img src="photos/hero-3q-front.png" alt="3/4 Front Assembly View" data-zoom />
+            <div class="card-body">
+              <h3>Front-Right 3/4 Assembly</h3>
+              <p>Complete two-tier layout with Raspberry Pi 5, IMX219-120 mast, TB6612FNG harness, XL4015 converter, and 3S 18650 pack.</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="photos/studio-side.png" alt="Side Elevation Profile" data-zoom />
+            <div class="card-body">
+              <h3>Side Elevation &amp; Clearance</h3>
+              <p>8.0 mm nominal ground clearance, 35 mm M3 deck spacers, 25&deg; downward camera tilt, and dual structural zip ties on the 3S battery.</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="photos/studio-top.png" alt="Top-Down Orthographic Layout" class="contain" data-zoom />
+            <div class="card-body">
+              <h3>Top-Down Packaging</h3>
+              <p>Symmetric 130 mm track &times; 130 mm wheelbase with direct FPC ribbon path from front mast to Raspberry Pi 5 CSI port.</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="photos/closeup-camera-pi.png" alt="Camera Mast and Electronics Close-Up" data-zoom />
+            <div class="card-body">
+              <h3>Camera Pivot &amp; TB6612FNG Harness</h3>
+              <p>M3&times;45 horizontal camera hinge, M2 edge retainer keeping all 16 TB6612 header pins accessible, and neat rainbow DuPont routing.</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="../../output/chassis-wired-prototype-v009/renders/exploded.png" alt="Exploded CAD View" class="contain" data-zoom />
+            <div class="card-body">
+              <h3>Exploded OpenSCAD Assembly</h3>
+              <p>All 11 printable parts separated cleanly across lower deck, motor caps, battery bay, upper deck, carriers, and camera mast.</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="../../output/chassis-wired-prototype-v009/renders/wiring.png" alt="34-Segment Harness CAD Preview" class="contain" data-zoom />
+            <div class="card-body">
+              <h3>34-Segment Wire Routing Validation</h3>
+              <p>Sampled insulation-clearance verification against tires, decks, Pi cooler, and converter underside components.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE & ENVELOPE -->
+    <section id="architecture">
+      <div class="container">
+        <span class="eyebrow">Electrical &amp; Dimensional Blueprints</span>
+        <h2>System Wiring &amp; IROC Size Compliance</h2>
+        <p class="lead">
+          One active TB6612FNG drives two parallel N20 motor pairs under a hard 50% PWM ceiling at 10 kHz (<code>gpiozero</code> <code>LGPIOFactory</code>), with 200 ms soft-start ramps, 250 ms reversal neutral dwell, and a 250 ms safety watchdog.
+        </p>
+
+        <div class="diagram-frame">
+          <img src="diagrams/wiring-pinout.svg" alt="Electrical Architecture and GPIO Pinout" data-zoom />
+        </div>
+        <div class="diagram-frame">
+          <img src="diagrams/iroc-envelope.svg" alt="IROC Envelope Compliance Diagram" data-zoom />
+        </div>
+      </div>
+    </section>
+
+    <!-- TELEMETRY & VERIFICATION -->
+    <section id="telemetry">
+      <div class="container">
+        <span class="eyebrow">Measured Software &amp; CAD Verification</span>
+        <h2>Real Telemetry &amp; Validation Evidence</h2>
+        <p class="lead">
+          Captured directly from <code>scripts/run_showcase_mission.py</code> running the exact <code>autocar</code> perception and control stack over a continuous 33.8-second four-mission IROC run.
+        </p>
+
+        <div class="diagram-frame">
+          <img src="charts/telemetry-run.png" alt="Full-Mission autocar Telemetry Chart" data-zoom />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Verification Suite</th>
+                <th>Details</th>
+                <th>Key Metric</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Software Unit Suite</strong></td>
+                <td>Kinematics, camera projection, HSV/ROI, behavior tree, lgpio hardware doubles, watchdog</td>
+                <td>31 / 31 test cases</td>
+                <td><span class="pill-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td><strong>Autonomous Acceptance</strong></td>
+                <td>8 m straight/curves, 160 s (`25.6 m`) multi-lap loop, 15 cm gap, red/barrier/pedestrian</td>
+                <td>7 / 7 scenarios &middot; 260 FPS</td>
+                <td><span class="pill-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td><strong>4-Mission Showcase Run</strong></td>
+                <td>Continuous Blockbar &rarr; 15 cm Gap &rarr; Red/Green Light &rarr; LEGO Pedestrian &rarr; Finish</td>
+                <td>7.47 mm max offset &middot; 0 wheels out</td>
+                <td><span class="pill-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td><strong>CAD Digital Validation</strong></td>
+                <td>Watertight STLs, clearance, motor insertion, tie tunnels, camera rays, 34 routed wires</td>
+                <td>35 / 35 checks &middot; 13 / 13 tests</td>
+                <td><span class="pill-pass">PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOM & SPECS -->
+    <section id="bom">
+      <div class="container">
+        <span class="eyebrow">Bill of Materials &amp; Print Package</span>
+        <h2>Complete Vehicle Hardware Summary</h2>
+        <p class="lead">
+          Full electronics, drivetrain, and mechanical hardware specification matching the validated <code>v009</code>/<code>v010</code> OpenSCAD package.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Subsystem</th>
+                <th>Component</th>
+                <th>Qty</th>
+                <th>Specification / Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Compute</td><td>Raspberry Pi 5 + Active Cooler</td><td>1</td><td>Onboard OpenCV perception &amp; <code>lgpio</code> motor control</td></tr>
+              <tr><td>Vision</td><td>Waveshare IMX219-120 Wide-Angle CSI</td><td>1</td><td>120&deg; diag FOV, 25&deg; downward tilt, 22-to-15 pin FPC</td></tr>
+              <tr><td>Motor Driver</td><td>TB6612FNG Breakout (holeless)</td><td>1 (+1 spare)</td><td>Channel A left pair / Channel B right pair, M2 edge retainer</td></tr>
+              <tr><td>Power Regulation</td><td>XL4015 CC/CV Buck Converter</td><td>1</td><td>Adjusted to 5.0–5.1 V rail on 4&times; 8 mm M3 spacers</td></tr>
+              <tr><td>Battery</td><td>3S 18650 Holder + Inline Switch</td><td>1</td><td>11.1 V nom / 12.6 V max, 3000 mAh, 2&times; 300 mm zip ties</td></tr>
+              <tr><td>Drivetrain</td><td>GA12 / N20 6 V Micro Gearmotors + K346 Tires</td><td>4</td><td>43 &times; 19 mm treaded tires, integral cradles + M3 caps + ties</td></tr>
+              <tr><td>Structure (Printed)</td><td>PETG Chassis Package (<code>print/*.stl</code>)</td><td>8 files (11 pcs)</td><td>4 mm decks, 5 walls, 35% gyroid infill, 0.20 mm layers</td></tr>
+              <tr><td>Fasteners</td><td>M3 / M2.5 / M2 Screws, Nuts, Washers &amp; Spacers</td><td>43 / 27 / 10 / 8</td><td>4&times; 35 mm nylon deck spacers, 4&times; 8 mm buck spacers, 10 structural ties</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Autonomous Driving Car &middot; IROC Vienna 2026/27 &middot; Chassis <code>v009/v010</code> &amp; <code>autocar</code> Python/OpenCV Stack
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="Expanded preview" />
+  </div>
+
+  <script>
+    const player = document.getElementById("demoPlayer");
+    const caption = document.getElementById("videoCaption");
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        player.pause();
+        player.querySelector("source").src = btn.dataset.src;
+        player.load();
+        caption.textContent = btn.dataset.caption;
+      });
+    });
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    document.querySelectorAll("[data-zoom]").forEach((img) => {
+      img.addEventListener("click", () => {
+        lightboxImg.src = img.src;
+        lightbox.classList.add("open");
+      });
+    });
+    lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") lightbox.classList.remove("open");
+    });
+  </script>
+</body>
+</html>
