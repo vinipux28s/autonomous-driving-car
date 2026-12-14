@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="660" rx="18" fill="url(#bg)"/>
+  <text x="42" y="54" fill="#f8fafc" font-size="26" font-weight="700">Electrical Architecture &amp; Single-Driver GPIO Pinout</text>
+  <text x="42" y="82" fill="#94a3b8" font-size="14">Chassis v009 / v010  •  3S 18650 (11.1 V nom / 12.6 V max)  •  Raspberry Pi 5 (lgpio 10 kHz PWM, 50% duty cap)</text>
+
+  <!-- Legend -->
+  <g transform="translate(780, 38)" font-size="12" fill="#cbd5e1">
+    <line x1="0" y1="8" x2="26" y2="8" stroke="#ef4444" stroke-width="3.5"/><text x="34" y="12">3S Battery (+11.1–12.6 V)</text>
+    <line x1="200" y1="8" x2="226" y2="8" stroke="#f59e0b" stroke-width="3.5"/><text x="234" y="12">5.1 V Regulated</text>
+    <line x1="0" y1="30" x2="26" y2="30" stroke="#38bdf8" stroke-width="2.5"/><text x="34" y="34">GPIO Logic / PWM (3.3 V)</text>
+    <line x1="200" y1="30" x2="226" y2="30" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6,4"/><text x="234" y="34">Common Ground</text>
+  </g>
+
+  <!-- 3S Battery -->
+  <g transform="translate(42, 130)" filter="url(#shadow)">
+    <rect width="210" height="150" rx="12" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/>
+    <text x="18" y="32" fill="#f8fafc" font-size="16" font-weight="700">3S 18650 Pack</text>
+    <text x="18" y="54" fill="#bae6fd" font-size="12">11.1 V nom / 12.6 V full</text>
+    <text x="18" y="74" fill="#bae6fd" font-size="12">3000 mAh • 2× 300 mm ties</text>
+    <rect x="18" y="96" width="174" height="36" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="1.5"/>
+    <text x="30" y="119" fill="#fca5a5" font-size="12" font-weight="600">Inline Main Rocker Switch</text>
+  </g>
+
+  <!-- XL4015 Buck Converter -->
+  <g transform="translate(42, 360)" filter="url(#shadow)">
+    <rect width="230" height="165" rx="12" fill="#14532d" stroke="#22c55e" stroke-width="2"/>
+    <text x="18" y="32" fill="#f8fafc" font-size="16" font-weight="700">XL4015 CC/CV Buck</text>
+    <text x="18" y="54" fill="#bbf7d0" font-size="12">Elevated on 4× 8 mm spacers</text>
+    <text x="18" y="78" fill="#e2e8f0" font-size="12">IN+  ←  3S Post-Switch (+)</text>
+    <text x="18" y="98" fill="#e2e8f0" font-size="12">IN− / OUT−  ↔  GND Star</text>
+    <text x="18" y="122" fill="#fde047" font-size="13" font-weight="700">OUT+  →  5.0–5.1 V Rail</text>
+    <text x="18" y="144" fill="#86efac" font-size="11">Powers Pi 5 via Header Pins 2 &amp; 4</text>
+  </g>
+
+  <!-- Raspberry Pi 5 -->
+  <g transform="translate(350, 130)" filter="url(#shadow)">
+    <rect width="310" height="395" rx="12" fill="#1e293b" stroke="#22c55e" stroke-width="2.2"/>
+    <rect width="310" height="48" rx="12" fill="#15803d"/>
+    <text x="18" y="30" fill="#ffffff" font-size="17" font-weight="700">Raspberry Pi 5 (85 × 56 mm)</text>
+    <text x="18" y="72" fill="#cbd5e1" font-size="12" font-weight="600">Power &amp; Logic Header (40-pin GPIO)</text>
+    <g font-size="12" font-family="monospace">
+      <text x="18" y="100" fill="#fde047">Pin 2 / 4   5.1 V IN   ← XL4015 OUT+</text>
+      <text x="18" y="122" fill="#94a3b8">Pin 6 / 9   GND        ↔ Common GND</text>
+      <text x="18" y="144" fill="#86efac">Pin 1       3.3 V OUT  → TB6612 VCC</text>
+      <line x1="18" y1="158" x2="292" y2="158" stroke="#334155" stroke-width="1"/>
+      <text x="18" y="182" fill="#38bdf8">Pin 29  BCM  5  →  AIN1 (Left dir)</text>
+      <text x="18" y="204" fill="#38bdf8">Pin 31  BCM  6  →  AIN2 (Left dir)</text>
+      <text x="18" y="226" fill="#60a5fa">Pin 32  BCM 12  →  PWMA (10 kHz)</text>
+      <text x="18" y="254" fill="#a78bfa">Pin 40  BCM 21  →  BIN1 (Right dir)</text>
+      <text x="18" y="276" fill="#a78bfa">Pin 37  BCM 26  →  BIN2 (Right dir)</text>
+      <text x="18" y="298" fill="#c084fc">Pin 33  BCM 13  →  PWMB (10 kHz)</text>
+      <text x="18" y="326" fill="#f472b6">Pin 15  BCM 22  →  STBY (Active HIGH)</text>
+      <line x1="18" y1="342" x2="292" y2="342" stroke="#334155" stroke-width="1"/>
+      <text x="18" y="366" fill="#fbbf24">CSI-0   22-to-15 FPC  ↔  IMX219-120</text>
+      <text x="18" y="384" fill="#94a3b8">Pin 16/18  BCM 23/24  (Optional HC-SR04)</text>
+    </g>
+  </g>
+
+  <!-- IMX219 Camera -->
+  <g transform="translate(350, 555)" filter="url(#shadow)">
+    <rect width="310" height="72" rx="10" fill="#292524" stroke="#f59e0b" stroke-width="1.8"/>
+    <text x="18" y="28" fill="#fef3c7" font-size="15" font-weight="700">IMX219-120 Wide-Angle CSI Camera</text>
+    <text x="18" y="50" fill="#cbd5e1" font-size="12">120° diag FOV • 25° pitch down • Picamera2 RGB888</text>
+  </g>
+
+  <!-- TB6612FNG Driver -->
+  <g transform="translate(740, 160)" filter="url(#shadow)">
+    <rect width="215" height="230" rx="12" fill="#7f1d1d" stroke="#f87171" stroke-width="2"/>
+    <text x="18" y="32" fill="#ffffff" font-size="16" font-weight="700">TB6612FNG Driver</text>
+    <text x="18" y="52" fill="#fecaca" font-size="11.5">1 active board (M2 edge retainer)</text>
+    <text x="18" y="82" fill="#fca5a5" font-size="12" font-weight="600">VM   ← 3S Battery (+12.6 V)</text>
+    <text x="18" y="102" fill="#86efac" font-size="12">VCC  ← Pi 5 3.3 V Logic</text>
+    <text x="18" y="122" fill="#cbd5e1" font-size="12">GND  ↔ Common Ground</text>
+    <line x1="18" y1="138" x2="197" y2="138" stroke="#991b1b" stroke-width="1"/>
+    <text x="18" y="162" fill="#fde68a" font-size="12" font-weight="600">Ch A (AO1/AO2) → Left Pair</text>
+    <text x="18" y="184" fill="#fde68a" font-size="12" font-weight="600">Ch B (BO1/BO2) → Right Pair</text>
+    <text x="18" y="212" fill="#fecaca" font-size="11">50% PWM cap • 200 ms ramp</text>
+  </g>
+
+  <!-- Left & Right Motor Pairs -->
+  <g transform="translate(1010, 145)" filter="url(#shadow)">
+    <rect width="155" height="115" rx="10" fill="#334155" stroke="#fbbf24" stroke-width="2"/>
+    <text x="14" y="28" fill="#fef3c7" font-size="14" font-weight="700">Left Motors (×2)</text>
+    <text x="14" y="50" fill="#e2e8f0" font-size="12">FL + RL N20 (6 V)</text>
+    <text x="14" y="70" fill="#94a3b8" font-size="11.5">Wired in parallel</text>
+    <text x="14" y="92" fill="#fde68a" font-size="11.5">43 × 19 mm tires</text>
+  </g>
+
+  <g transform="translate(1010, 290)" filter="url(#shadow)">
+    <rect width="155" height="115" rx="10" fill="#334155" stroke="#fbbf24" stroke-width="2"/>
+    <text x="14" y="28" fill="#fef3c7" font-size="14" font-weight="700">Right Motors (×2)</text>
+    <text x="14" y="50" fill="#e2e8f0" font-size="12">FR + RR N20 (6 V)</text>
+    <text x="14" y="70" fill="#94a3b8" font-size="11.5">Parallel (mirrored)</text>
+    <text x="14" y="92" fill="#fde68a" font-size="11.5">43 × 19 mm tires</text>
+  </g>
+
+  <!-- Safety box -->
+  <g transform="translate(740, 445)" filter="url(#shadow)">
+    <rect width="425" height="182" rx="12" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <text x="20" y="30" fill="#f8fafc" font-size="15" font-weight="700">Software Protection &amp; Drive Limits</text>
+    <text x="20" y="56" fill="#cbd5e1" font-size="12.5">• Hard 50% PWM ceiling (127/255) for 6 V motors on 3S pack</text>
+    <text x="20" y="80" fill="#cbd5e1" font-size="12.5">• 200 ms soft-start ramp / 375 ms ordinary deceleration</text>
+    <text x="20" y="104" fill="#cbd5e1" font-size="12.5">• 250 ms neutral dwell before any direction reversal</text>
+    <text x="20" y="128" fill="#cbd5e1" font-size="12.5">• Immediate coast on Emergency Stop, EOF, or 250 ms watchdog</text>
+    <text x="20" y="152" fill="#94a3b8" font-size="11.5">Backend: gpiozero LGPIOFactory (Pi 5 RP1, 10 kHz PWM)</text>
+  </g>
+
+  <!-- Wiring lines -->
+  <!-- 3S to XL4015 -->
+  <path d="M 140 280 L 140 360" stroke="#ef4444" stroke-width="3.5" fill="none"/>
+  <path d="M 165 280 L 165 360" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6,4" fill="none"/>
+  <!-- 3S to TB6612 VM -->
+  <path d="M 252 175 L 305 175 L 305 108 L 845 108 L 845 160" stroke="#ef4444" stroke-width="3.5" fill="none"/>
+  <!-- XL4015 5.1V to Pi 5 -->
+  <path d="M 272 440 L 315 440 L 315 225 L 350 225" stroke="#f59e0b" stroke-width="3.5" fill="none"/>
+  <path d="M 272 462 L 328 462 L 328 248 L 350 248" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6,4" fill="none"/>
+  <!-- Pi 5 to Camera -->
+  <path d="M 505 525 L 505 555" stroke="#fbbf24" stroke-width="5" fill="none"/>
+  <!-- Pi 5 GPIO to TB6612 -->
+  <path d="M 660 285 L 740 285" stroke="#38bdf8" stroke-width="3" fill="none"/>
+  <path d="M 660 302 L 740 302" stroke="#a78bfa" stroke-width="3" fill="none"/>
+  <path d="M 660 319 L 740 319" stroke="#f472b6" stroke-width="2.5" fill="none"/>
+  <path d="M 660 268 L 740 268" stroke="#22c55e" stroke-width="2.5" fill="none"/>
+  <!-- TB6612 to Motors -->
+  <path d="M 955 245 L 982 245 L 982 202 L 1010 202" stroke="#fbbf24" stroke-width="3.5" fill="none"/>
+  <path d="M 955 315 L 982 315 L 982 347 L 1010 347" stroke="#fbbf24" stroke-width="3.5" fill="none"/>
+</svg>
