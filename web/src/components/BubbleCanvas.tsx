@@ -104,16 +104,13 @@ export function useInView(threshold = 0.16) {
 
 /* ------------------------------------------------------------------- logo */
 
-// Steering-compass robotic emblem adapted from 21st.dev @kedhareswer/astro-bubble-hero (id 36128)
+// Bespoke AUTOCAR geometric emblem: outer LiDAR/wheel ring + lane-tracking "A" chassis chevron + vision sensor node
 const LOGO = {
   ring: "M14 50a36 36 0 1 0 72 0a36 36 0 1 0-72 0",
-  left: "M34.4 34.4A22 22 0 0 0 34.4 65.6",
-  right: "M65.6 34.4A22 22 0 0 1 65.6 65.6",
-  u: "M43.5 41V53a6.5 6.5 0 0 0 13 0V41",
-  bar: "M50 41V50",
-  slash: "M8 50H86",
-  arrow: "M86 50H98",
-  head: "M85 38L98 50L85 62",
+  chevron: "M32 68L50 26L68 68",
+  crossbar: "M40 55H60",
+  sensor: "M50 41a3.5 3.5 0 1 0 0.01 0Z",
+  head: "M84 41L97 50L84 59",
 }
 
 export function LogoMark({
@@ -179,16 +176,14 @@ export function LogoMark({
       aria-hidden={title ? undefined : true}
     >
       <g className="aa-logo-spin">
-        <path d={LOGO.ring} strokeWidth="9" />
-        <path d={LOGO.left} strokeWidth="6.5" />
-        <path d={LOGO.right} strokeWidth="6.5" />
-        <path d={LOGO.u} strokeWidth="6.5" />
-        <path d={LOGO.bar} strokeWidth="5" />
+        <path d={LOGO.ring} strokeWidth="7.5" />
+        <path d={LOGO.chevron} strokeWidth="7.5" strokeLinejoin="round" />
+        <path d={LOGO.crossbar} strokeWidth="6" />
+        <circle cx="50" cy="43.5" r="4" fill="var(--aa-blue)" stroke="none" />
       </g>
       <g ref={arrow} className="aa-logo-arrow" style={{ transform: "rotate(-45deg)", transition: reduced ? "none" : undefined }}>
-        <path d={LOGO.slash} strokeWidth="5" stroke={gap} strokeLinecap="butt" style={{ transform: "translate(0,8px)" }} />
-        <path d={LOGO.arrow} strokeWidth="8" />
-        <path d={LOGO.head} strokeWidth="7" strokeLinejoin="round" />
+        <path d={LOGO.head} strokeWidth="7" strokeLinejoin="round" stroke={gap} fill="none" />
+        <path d={LOGO.head} strokeWidth="4.5" strokeLinejoin="round" fill="currentColor" stroke="currentColor" />
       </g>
     </svg>
   )
@@ -302,31 +297,24 @@ export function BubbleCanvas({
       o.translate(m.cx * w - s * 50, m.cy * h - s * 50)
       o.scale(s, s)
       o.lineCap = "round"
+      o.lineJoin = "round"
       o.strokeStyle = "#000"
-      o.lineWidth = 9
+      o.fillStyle = "#000"
+      o.lineWidth = 8.5
       o.stroke(new Path2D(LOGO.ring))
+      o.lineWidth = 8
+      o.stroke(new Path2D(LOGO.chevron))
       o.lineWidth = 6.5
-      o.stroke(new Path2D(LOGO.left))
-      o.stroke(new Path2D(LOGO.right))
-      o.stroke(new Path2D(LOGO.u))
-      o.lineWidth = 5
-      o.stroke(new Path2D(LOGO.bar))
+      o.stroke(new Path2D(LOGO.crossbar))
+      o.beginPath()
+      o.arc(50, 43.5, 4.5, 0, Math.PI * 2)
+      o.fill()
       o.translate(50, 50)
       o.rotate(-Math.PI / 4)
       o.translate(-50, -50)
-      o.globalCompositeOperation = "destination-out"
-      o.lineCap = "butt"
-      o.lineWidth = 5
-      o.translate(0, 8)
-      o.stroke(new Path2D(LOGO.slash))
-      o.translate(0, -8)
-      o.globalCompositeOperation = "source-over"
-      o.lineCap = "round"
-      o.lineWidth = 8
-      o.stroke(new Path2D(LOGO.arrow))
-      o.lineJoin = "round"
-      o.lineWidth = 7
+      o.lineWidth = 6
       o.stroke(new Path2D(LOGO.head))
+      o.fill(new Path2D(LOGO.head))
       if (m.bar) {
         o.setTransform(dpr, 0, 0, dpr, 0, 0)
         o.fillRect(w * 0.72, h * 0.74, w * 0.3, h * 0.1)
