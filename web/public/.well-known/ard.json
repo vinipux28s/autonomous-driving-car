@@ -1,0 +1,31 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:autonomous-car.oleksandr-vinichenko.xyz:autocar:case-study",
+      "displayName": "AUTOCAR #009 — IROC Vienna Autonomous Driving Case Study",
+      "type": "application/agent-skills+md",
+      "url": "https://autonomous-car.oleksandr-vinichenko.xyz/llms.txt",
+      "description": "Engineering documentation, verified metrics, architecture modules, and audit links for the AUTOCAR #009 autonomous robot built for IROC Vienna 2026/27.",
+      "representativeQueries": [
+        "How does AUTOCAR #009 detect red traffic lights, blockbars, and LEGO pedestrians?",
+        "What are the Raspberry Pi 5 GPIO pins, motor safety limits, and CAD dimensions of AUTOCAR v009?",
+        "Show the verified unit test, CAD validation, and lane-tracking telemetry results for AUTOCAR."
+      ],
+      "capabilities": [
+        "AutonomousVisionSpecs",
+        "HardwarePinoutAndBOM",
+        "TelemetryAndVerificationReports"
+      ],
+      "tags": [
+        "robotics",
+        "autonomous-driving",
+        "opencv",
+        "raspberry-pi-5",
+        "openscad",
+        "iroc-vienna"
+      ],
+      "version": "0.9.0",
+      "updatedAt": "2026-12-15T00:05:00Z"
+    }
+  ]
+}
