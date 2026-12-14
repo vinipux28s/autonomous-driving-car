@@ -12,9 +12,10 @@ package:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
   script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - docker buildx create --name multiarch --driver docker-container --use --bootstrap
-    - docker buildx build --platform linux/amd64,linux/arm64 -t "$CI_REGISTRY_IMAGE/web:main" --push .
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker context create tls-env
+    - docker buildx create tls-env --name multiarch --driver docker-container --use --bootstrap
+    - docker buildx build --builder multiarch --platform linux/amd64,linux/arm64 -t "$CI_REGISTRY_IMAGE/web:main" --push .
 
 deploy:
   stage: deploy
