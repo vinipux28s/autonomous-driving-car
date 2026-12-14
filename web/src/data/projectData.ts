@@ -304,8 +304,11 @@ export interface DemoVideoOption {
   id: string
   label: string
   badge: string
+  durationLabel: string
   src: string
   poster: string
+  posterWidth: number
+  posterHeight: number
   summary: string
   chapters: {
     code: string
@@ -320,9 +323,12 @@ export const DEMO_VIDEOS: DemoVideoOption[] = [
   {
     id: "showcase",
     label: "Ultimate Showcase + Live HUD",
-    badge: "1080p · 30 fps · AAC",
+    badge: "720p HD · 30 fps · Faststart AAC",
+    durationLabel: "0:14",
     src: "./media/videos/ultimate-demo-showcase.mp4",
-    poster: "./media/photos/hero-3q-front.png",
+    poster: "./media/photos/hero-3q-front.webp",
+    posterWidth: 1280,
+    posterHeight: 720,
     summary: "Handheld floor footage synchronized with live autocar OpenCV perception, Bird-View lane fit, and Behavior Tree telemetry.",
     chapters: [
       { code: "01", title: "Blockbar Wait & Launch", sub: "Clause 3.4.3 · Holds behind closed gate", startSec: 0.0, endSec: 4.8 },
@@ -333,9 +339,12 @@ export const DEMO_VIDEOS: DemoVideoOption[] = [
   {
     id: "phone",
     label: "Raw Handheld Phone Cut",
-    badge: "1080p · Zero Overlays",
+    badge: "720p HD · Zero Overlays",
+    durationLabel: "0:14",
     src: "./media/videos/ultimate-demo-phone.mp4",
-    poster: "./media/missions/mission-01-barrier.png",
+    poster: "./media/missions/mission-01-barrier.webp",
+    posterWidth: 1280,
+    posterHeight: 720,
     summary: "Pure continuous smartphone cut with original N20 gearmotor & SG90 servo acoustics and zero graphic overlays.",
     chapters: [
       { code: "01", title: "Blockbar Gate Lift", sub: "SG90 servo raise & smooth launch", startSec: 0.0, endSec: 4.8 },
@@ -346,9 +355,12 @@ export const DEMO_VIDEOS: DemoVideoOption[] = [
   {
     id: "sim",
     label: "60 FPS OpenCV Simulator",
-    badge: "60 fps · All 4 Missions",
+    badge: "Faststart · All 4 Missions",
+    durationLabel: "0:34",
     src: "./media/videos/simulator-full-mission.mp4",
-    poster: "./media/cad/viewport.png",
+    poster: "./media/cad/viewport.webp",
+    posterWidth: 1160,
+    posterHeight: 820,
     summary: "Deterministic 33.8-second full-mission simulation exercising Blockbar, 15 cm Gap Hold, Traffic Light, and Sudden Pedestrian.",
     chapters: [
       { code: "01", title: "Start Blockbar Hold", sub: "Barrier wait → open at T+2.4s", startSec: 0.0, endSec: 4.5 },
@@ -369,6 +381,9 @@ export interface GalleryItem {
   description: string
   metric: string
   src: string
+  thumb: string
+  width: number
+  height: number
   contain?: boolean
 }
 
@@ -380,7 +395,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "Start Blockbar Recognition",
     description: "Asymmetric Top/Bottom ROI catches the 2.5 cm high striped barrier gate at start, holding zero PWM until three clear open observations.",
     metric: "20 cm bar · 2.5 cm H",
-    src: "./media/missions/mission-01-barrier.png",
+    src: "./media/missions/mission-01-barrier.webp",
+    thumb: "./media/missions/mission-01-barrier-sm.webp",
+    width: 768,
+    height: 432,
   },
   {
     code: "#02",
@@ -389,7 +407,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "Crosswalk Red Light Latch",
     description: "Dual-band HSV red detection immediately triggers coasting Emergency Stop ahead of the white zebra crosswalk.",
     metric: "8 cm RGB lamp · 0 overlap",
-    src: "./media/missions/mission-02-traffic-light.png",
+    src: "./media/missions/mission-02-traffic-light.webp",
+    thumb: "./media/missions/mission-02-traffic-light-sm.webp",
+    width: 768,
+    height: 432,
   },
   {
     code: "#03",
@@ -398,7 +419,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "Green Signal Release",
     description: "Red remains strictly latched until verified green signal clears the state, smoothly accelerating while ignoring broad crosswalk stripes.",
     metric: "Deterministic latch release",
-    src: "./media/missions/mission-02b-traffic-light-green.png",
+    src: "./media/missions/mission-02b-traffic-light-green.webp",
+    thumb: "./media/missions/mission-02b-traffic-light-green-sm.webp",
+    width: 768,
+    height: 432,
   },
   {
     code: "#04",
@@ -407,7 +431,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "Sudden LEGO Pedestrian Stop",
     description: "Within the <20 cm proximity gate, contour classification halts the vehicle cleanly in front of the 4.5 cm LEGO figure without contact.",
     metric: "3-frame clear confirmation",
-    src: "./media/missions/mission-03-pedestrian.png",
+    src: "./media/missions/mission-03-pedestrian.webp",
+    thumb: "./media/missions/mission-03-pedestrian-sm.webp",
+    width: 768,
+    height: 432,
   },
   {
     code: "#05",
@@ -416,7 +443,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "15 cm Lane Discontinuity & Curve",
     description: "MissingLaneHold preserves linear and angular velocity across unmarked black gaps up to 1.6 s while rejecting partial edge noise.",
     metric: "15–20 cm gap · 20 cm lane",
-    src: "./media/missions/mission-04-gap-curve.png",
+    src: "./media/missions/mission-04-gap-curve.webp",
+    thumb: "./media/missions/mission-04-gap-curve-sm.webp",
+    width: 768,
+    height: 432,
   },
   {
     code: "#06",
@@ -425,7 +455,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "Two-Tier PETG Assembly",
     description: "Compact 149 × 176 × 116.7 mm vehicle with 4 mm decks, 35 mm M3 spacers, 3S 18650 battery bay, and recessed underside zip-tie channels.",
     metric: "621.5 g est · 8 mm clear",
-    src: "./media/photos/hero-3q-front.png",
+    src: "./media/photos/hero-3q-front.webp",
+    thumb: "./media/photos/hero-3q-front-sm.webp",
+    width: 768,
+    height: 432,
   },
   {
     code: "#07",
@@ -434,7 +467,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "Side Profile & Ground Clearance",
     description: "8.0 mm nominal non-wheel ground clearance handles IROC's 2° slope and 3 mm gap tolerance while setting camera pitch to 25° down.",
     metric: "130 mm track · 43 mm tires",
-    src: "./media/photos/studio-side.png",
+    src: "./media/photos/studio-side.webp",
+    thumb: "./media/photos/studio-side-sm.webp",
+    width: 768,
+    height: 432,
   },
   {
     code: "#08",
@@ -443,7 +479,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "Top-Down Electronics Packaging",
     description: "Clean service access to Raspberry Pi 5 active cooler, IMX219 FPC ribbon, M2-clamped TB6612FNG breakout, and elevated XL4015 buck.",
     metric: "34 routed wire segments",
-    src: "./media/photos/studio-top.png",
+    src: "./media/photos/studio-top.webp",
+    thumb: "./media/photos/studio-top-sm.webp",
+    width: 768,
+    height: 768,
     contain: true,
   },
   {
@@ -453,7 +492,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "IMX219 Pivot & TB6612 Retainer",
     description: "Horizontal M3×45 camera hinge paired with an edge-clamping M2 driver retainer that leaves all 16 vertical header pins clear.",
     metric: "120° diag FOV · M2/M3",
-    src: "./media/photos/closeup-camera-pi.png",
+    src: "./media/photos/closeup-camera-pi.webp",
+    thumb: "./media/photos/closeup-camera-pi-sm.webp",
+    width: 768,
+    height: 432,
   },
   {
     code: "#10",
@@ -462,7 +504,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "Exploded Printable Architecture",
     description: "8 oriented watertight STL groups yielding 11 physical PETG pieces plus 3 pre-print fit coupons (motor base, motor cap, battery gauge).",
     metric: "35/35 digital CAD checks",
-    src: "./media/cad/exploded.png",
+    src: "./media/cad/exploded.webp",
+    thumb: "./media/cad/exploded-sm.webp",
+    width: 768,
+    height: 576,
     contain: true,
   },
   {
@@ -472,7 +517,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "34-Segment Wire Routing Preview",
     description: "Every power trunk, motor branch, star splice, inline switch, and FPC camera ribbon checked for clearance against tires, decks, and cooler.",
     metric: "0 collisions > 0.45 mm",
-    src: "./media/cad/wiring.png",
+    src: "./media/cad/wiring.webp",
+    thumb: "./media/cad/wiring-sm.webp",
+    width: 768,
+    height: 576,
     contain: true,
   },
   {
@@ -482,7 +530,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "Real-Time OpenCV Diagnostic Lab",
     description: "Metric 3×3 m arena projection, asymmetric signal/road ROI split, rectified bird-view lane-center fit, behavior tree selector, and live PWM.",
     metric: "332 FPS · p95 3.37 ms",
-    src: "./media/cad/viewport.png",
+    src: "./media/cad/viewport.webp",
+    thumb: "./media/cad/viewport-sm.webp",
+    width: 768,
+    height: 543,
   },
 ]
 

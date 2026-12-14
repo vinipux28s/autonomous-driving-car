@@ -3,10 +3,79 @@ import { GALLERY_ITEMS, PALETTES, type GalleryItem, type PaletteName } from "./d
 import { useReducedMotion } from "./components/BubbleCanvas"
 import { PosterHeader, PosterHero } from "./components/PosterHero"
 import { DemoTheater } from "./components/DemoTheater"
-import { EngineeringDeepDive } from "./components/EngineeringDeepDive"
-import { MissionHardwareGallery } from "./components/MissionHardwareGallery"
-import { TelemetryAndSpecs } from "./components/TelemetryAndSpecs"
-import { DeployAndFooter } from "./components/DeployAndFooter"
+
+const EngineeringDeepDive = React.lazy(() =>
+  import("./components/EngineeringDeepDive").then((m) => ({ default: m.EngineeringDeepDive })),
+)
+const MissionHardwareGallery = React.lazy(() =>
+  import("./components/MissionHardwareGallery").then((m) => ({ default: m.MissionHardwareGallery })),
+)
+const TelemetryAndSpecs = React.lazy(() =>
+  import("./components/TelemetryAndSpecs").then((m) => ({ default: m.TelemetryAndSpecs })),
+)
+const DeployAndFooter = React.lazy(() =>
+  import("./components/DeployAndFooter").then((m) => ({ default: m.DeployAndFooter })),
+)
+
+function LazySection({
+  anchorId,
+  minHeight,
+  forceMount,
+  children,
+}: {
+  anchorId: string
+  minHeight: number
+  forceMount?: boolean
+  children: React.ReactNode
+}) {
+  const ref = React.useRef<HTMLDivElement | null>(null)
+  const [mounted, setMounted] = React.useState(Boolean(forceMount))
+
+  React.useEffect(() => {
+    if (forceMount && !mounted) {
+      setMounted(true)
+    }
+  }, [forceMount, mounted])
+
+  React.useEffect(() => {
+    if (mounted) return
+    const checkHash = () => {
+      if (window.location.hash === `#${anchorId}`) {
+        setMounted(true)
+      }
+    }
+    checkHash()
+    window.addEventListener("hashchange", checkHash)
+
+    const el = ref.current
+    let io: IntersectionObserver | null = null
+    if (el && typeof IntersectionObserver === "function") {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            setMounted(true)
+            io?.disconnect()
+          }
+        },
+        { rootMargin: "550px 0px" },
+      )
+      io.observe(el)
+    } else {
+      setMounted(true)
+    }
+
+    return () => {
+      window.removeEventListener("hashchange", checkHash)
+      io?.disconnect()
+    }
+  }, [anchorId, mounted])
+
+  if (mounted) {
+    return <React.Suspense fallback={<div id={anchorId} style={{ minHeight }} />}>{children}</React.Suspense>
+  }
+
+  return <div ref={ref} id={anchorId} className="aa-sec" style={{ minHeight }} aria-hidden="true" />
+}
 
 export default function App() {
   const [paletteId, setPaletteId] = React.useState<PaletteName>("cobalt")
@@ -42,13 +111,25 @@ export default function App() {
             onOpenHeroPhoto={() => setLightboxItem(GALLERY_ITEMS.find((i) => i.code === "#06") ?? GALLERY_ITEMS[0])}
           />
           <DemoTheater />
-          <EngineeringDeepDive />
-          <MissionHardwareGallery
-            externalLightboxItem={lightboxItem}
-            onClearExternal={() => setLightboxItem(null)}
-          />
-          <TelemetryAndSpecs />
-          <DeployAndFooter pal={pal} reduced={reduced} />
+
+          <LazySection anchorId="architecture" minHeight={900}>
+            <EngineeringDeepDive />
+          </LazySection>
+
+          <LazySection anchorId="gallery" minHeight={1200} forceMount={lightboxItem !== null}>
+            <MissionHardwareGallery
+              externalLightboxItem={lightboxItem}
+              onClearExternal={() => setLightboxItem(null)}
+            />
+          </LazySection>
+
+          <LazySection anchorId="telemetry" minHeight={1100}>
+            <TelemetryAndSpecs />
+          </LazySection>
+
+          <LazySection anchorId="deploy" minHeight={720}>
+            <DeployAndFooter pal={pal} reduced={reduced} />
+          </LazySection>
         </main>
       </div>
     </div>

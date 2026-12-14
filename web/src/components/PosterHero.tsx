@@ -11,7 +11,7 @@ import {
 } from "../data/projectData"
 import { Asterisk, BubbleCanvas, LogoMark, formatStat, useInView } from "./BubbleCanvas"
 
-const DISPLAY_FONT = '"Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+const DISPLAY_FONT = '"Poppins", "Poppins Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 
 const NAV_ITEMS = [
   { id: "mission", label: "Brief" },
@@ -60,18 +60,20 @@ function CountUpStat({
   }, [active, reduced, value])
 
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="aa-stat aa-stat-link">
-      <dt>
-        <span>{shown}</span>
-        <ArrowUpRight size={16} className="aa-stat-ext" aria-hidden="true" />
-      </dt>
-      <dd>
-        <strong>{label}</strong>
-        <div className="aa-mono" style={{ color: "var(--aa-muted)", marginTop: 4 }}>
-          {meta}
+    <li className="aa-stat">
+      <a href={href} target="_blank" rel="noreferrer" className="aa-stat-link">
+        <div className="aa-stat-val">
+          <span>{shown}</span>
+          <ArrowUpRight size={16} className="aa-stat-ext" aria-hidden="true" />
         </div>
-      </dd>
-    </a>
+        <div className="aa-stat-desc">
+          <strong>{label}</strong>
+          <div className="aa-mono" style={{ color: "var(--aa-muted)", marginTop: 4 }}>
+            {meta}
+          </div>
+        </div>
+      </a>
+    </li>
   )
 }
 
@@ -265,7 +267,7 @@ export function PosterHero({
   onOpenHeroPhoto: () => void
 }) {
   const [pops, setPops] = React.useState(0)
-  const [wide, setWide] = React.useState(true)
+  const [wide, setWide] = React.useState(() => (typeof window !== "undefined" ? window.innerWidth >= 660 : true))
   const shellRef = React.useRef<HTMLDivElement | null>(null)
   const [statsRef, statsInView] = useInView(0.2)
 
@@ -300,15 +302,15 @@ export function PosterHero({
   return (
     <div ref={shellRef} id="top">
       <section className="aa-hero aa-sec">
-        {/* Orbiting geometric arcs */}
+        {/* Orbiting geometric arcs (cqi top offsets prevent height-driven CLS) */}
         <div className="aa-orbits" aria-hidden="true">
-          <svg style={{ left: "38%", top: "-30%", width: "86cqi", height: "86cqi" }} viewBox="0 0 100 100" fill="none">
+          <svg style={{ left: "38%", top: "-16cqi", width: "86cqi", height: "86cqi" }} viewBox="0 0 100 100" fill="none">
             <g className="aa-orbit-spin">
               <circle cx="50" cy="50" r="49" stroke="currentColor" strokeWidth=".16" />
               <circle cx="99" cy="50" r=".95" fill="var(--aa-blue)" />
             </g>
           </svg>
-          <svg style={{ left: "-22%", top: "30%", width: "58cqi", height: "58cqi" }} viewBox="0 0 100 100" fill="none">
+          <svg style={{ left: "-22%", top: "16cqi", width: "58cqi", height: "58cqi" }} viewBox="0 0 100 100" fill="none">
             <g className="aa-orbit-spin aa-orbit-spin-r">
               <circle cx="50" cy="50" r="49" stroke="currentColor" strokeWidth=".2" />
               <circle cx="50" cy="1" r="1.4" fill={pal.colors[6]} />
@@ -449,7 +451,11 @@ export function PosterHero({
 
               <figure className="aa-hero-photo-frame">
                 <img
-                  src="./media/photos/hero-3q-front.png"
+                  src="./media/photos/hero-3q-front.webp"
+                  width={1280}
+                  height={720}
+                  loading="lazy"
+                  decoding="async"
                   alt="Assembled v009 Autonomous Driving Car on workbench"
                   onClick={onOpenHeroPhoto}
                 />
@@ -466,7 +472,7 @@ export function PosterHero({
               <div className="aa-label" style={{ marginBottom: 14 }}>
                 Verified Repository Evidence (Click to Audit Raw Artifacts)
               </div>
-              <dl className="aa-stats">
+              <ul className="aa-stats">
                 {VERIFIED_STATS.map((s) => (
                   <CountUpStat
                     key={s.label}
@@ -478,7 +484,7 @@ export function PosterHero({
                     reduced={reduced}
                   />
                 ))}
-              </dl>
+              </ul>
 
               <div
                 style={{

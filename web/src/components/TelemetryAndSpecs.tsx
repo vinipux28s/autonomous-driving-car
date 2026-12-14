@@ -324,6 +324,10 @@ export function TelemetryAndSpecs() {
           </div>
           <img
             src={blueprint === "wiring" ? "./media/diagrams/wiring-pinout.svg" : "./media/diagrams/iroc-envelope.svg"}
+            width={blueprint === "wiring" ? 1200 : 1120}
+            height={blueprint === "wiring" ? 660 : 460}
+            loading="lazy"
+            decoding="async"
             alt={blueprint === "wiring" ? "Electrical Architecture and GPIO Pinout" : "IROC Mechanical Size Compliance"}
             style={{ width: "100%", height: "auto", borderRadius: 12, display: "block" }}
           />
