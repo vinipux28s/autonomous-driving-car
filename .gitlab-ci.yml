@@ -74,6 +74,8 @@ deploy:
         --retry 12 --retry-delay 5 --retry-max-time 90 --retry-all-errors \
         "https://${DOMAIN}/"
       curl --fail --silent --show-error --output /dev/null "https://${DOMAIN}/robots.txt"
+      curl --fail --silent --show-error --output /dev/null "https://${DOMAIN}/llms.txt"
+      curl --fail --silent --show-error --output /dev/null "https://${DOMAIN}/.well-known/ard.json"
       curl --fail --silent --show-error --output /dev/null "https://${DOMAIN}/media/photos/hero-3q-front.webp"
       curl --fail --silent --show-error --output /dev/null -r 0-1023 "https://${DOMAIN}/media/videos/ultimate-demo-showcase.mp4"
-      echo "Production verification PASSED for https://${DOMAIN}/ (HTML, robots.txt, WebP, MP4 byte-range)"
+      echo "Production verification PASSED for https://${DOMAIN}/ (HTML, robots.txt, llms.txt, ard.json, WebP, MP4 byte-range)"

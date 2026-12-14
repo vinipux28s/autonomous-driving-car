@@ -1,0 +1,30 @@
+# AUTOCAR #009 — Autonomous Robot Driving (IROC Vienna 2026/27)
+
+> Engineering case study for a 4WD differential-drive autonomous vehicle built for the 28th International Robot Olympiad (Vienna 2026/27). Combines a 332 FPS local Python/OpenCV perception and deterministic priority behavior-tree stack, Raspberry Pi 5 `lgpio` motor safety controller, 35/35 digitally validated parametric OpenSCAD PETG chassis (`v009`/`v010`), and a multi-arch ARM64 Docker + Caddy production web showcase.
+
+## Key Verified Metrics
+
+- **Unit & Hardware-Double Tests:** 31/31 PASS (`python -m unittest discover -s tests -v`) + 7/7 IROC Acceptance Scenarios PASS (`python -m autocar --verify`)
+- **Parametric CAD Validation:** 35/35 digital geometry & 34-segment wire-routing checks PASS + 13/13 CAD regression tests PASS
+- **Lane Tracking Precision:** 7.47 mm peak centerline offset across 4.17 m full-mission run, 100% wheels inside 20 cm IROC lane
+- **Real-Time Vision Throughput:** 332 FPS capacity (mean 2.45 ms, p95 3.37 ms vs 16.7 ms 60 Hz frame budget)
+- **Vehicle Envelope:** 149 x 176 x 116.73 mm (under IROC 180 x 200 x 250 mm limit on every axis), 8.0 mm ground clearance
+
+## Interactive Showcase Sections
+
+- [Live Case Study](https://autonomous-car.oleksandr-vinichenko.xyz/): Interactive bubble-poster showcase with demo theater, architecture pipeline, mission archive, and telemetry explorer
+- [Ultimate Demo Theater](https://autonomous-car.oleksandr-vinichenko.xyz/#demo): Faststart handheld floor footage with live OpenCV HUD, raw phone cut, and 60 FPS simulator capture
+- [System Architecture & Tradeoffs](https://autonomous-car.oleksandr-vinichenko.xyz/#architecture): 6-stage deterministic autonomy pipeline and 4 engineering decision case studies
+- [Mission & Hardware Archive](https://autonomous-car.oleksandr-vinichenko.xyz/#gallery): 12-frame filterable gallery covering IROC missions, assembled v009 hardware, and OpenSCAD views
+- [Live Telemetry & Blueprints](https://autonomous-car.oleksandr-vinichenko.xyz/#telemetry): Scrubbable PWM/offset/latency telemetry charts, wiring SVG, envelope SVG, BOM, and GPIO map
+- [Build, Verify & Source](https://autonomous-car.oleksandr-vinichenko.xyz/#deploy): Offline CLI quickstart, 8-STL PETG print package, and raw audit links
+
+## Source Code & Audit Artifacts
+
+- [GitLab Repository](https://gitlab.com/vinipux28/autonomous-car): Full Python autonomy stack, parametric OpenSCAD CAD, React landing page, and multi-arch CI/CD
+- [Perception Pipeline (`autocar/perception.py`)](https://gitlab.com/vinipux28/autonomous-car/-/blob/main/autocar/perception.py): Asymmetric signal/road ROI split, dual-band HSV traffic-light detector, and bird-view homography lane fit
+- [Behavior Tree (`autocar/behavior.py`)](https://gitlab.com/vinipux28/autonomous-car/-/blob/main/autocar/behavior.py): Priority selector (EmergencyStop -> BarrierWait -> MissingLaneHold -> PID) with 3-frame clear hysteresis
+- [Raspberry Pi 5 Hardware Controller (`autocar/hardware.py`)](https://gitlab.com/vinipux28/autonomous-car/-/blob/main/autocar/hardware.py): 100 Hz non-blocking `MotorRamp`, 50% 3S PWM ceiling, 10 kHz `lgpio`, 250 ms reverse pause & watchdog
+- [Parametric Chassis CAD (`iroc-chassis/chassis.scad`)](https://gitlab.com/vinipux28/autonomous-car/-/blob/main/iroc-chassis/chassis.scad): Two-tier PETG structure, M2 edge-clamping TB6612FNG retainer, and recessed underside zip-tie channels
+- [Unit Test Report (`reports/pi5-tests.txt`)](https://gitlab.com/vinipux28/autonomous-car/-/blob/main/reports/pi5-tests.txt): Raw verified 31/31 test log
+- [CAD Validation Report (`validation_report.md`)](https://gitlab.com/vinipux28/autonomous-car/-/blob/main/iroc-chassis/builds/practical/latest/validation_report.md): Full 35/35 digital check report
