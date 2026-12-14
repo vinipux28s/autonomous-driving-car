@@ -1,0 +1,20 @@
+# Keep Docker build context focused strictly on the React landing page + nginx config
+.git
+.gitignore
+.venv
+__pycache__
+*.pyc
+artifacts
+autocar
+docs
+iroc-chassis
+output
+reports
+rules
+scripts
+tests
+tmp
+web/node_modules
+web/dist
+*.egg-info
+*.tmp.avi
