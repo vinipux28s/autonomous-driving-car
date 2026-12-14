@@ -1,11 +1,42 @@
 import * as React from "react"
-import { ArrowRight, Moon, Sun } from "lucide-react"
-import { PALETTES, PALETTE_ORDER, VERIFIED_STATS, type PaletteName, type PosterPalette } from "../data/projectData"
+import { ArrowRight, ArrowUpRight, Code2, Menu, Moon, Sun, X } from "lucide-react"
+import {
+  PALETTES,
+  PALETTE_ORDER,
+  REPO_LINKS,
+  TECH_STACK,
+  VERIFIED_STATS,
+  type PaletteName,
+  type PosterPalette,
+} from "../data/projectData"
 import { Asterisk, BubbleCanvas, LogoMark, formatStat, useInView } from "./BubbleCanvas"
 
-const DISPLAY_FONT = '"Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+const DISPLAY_FONT = '"Poppins", "Poppins Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 
-function CountUpStat({ value, label, meta, active, reduced }: { value: string; label: string; meta: string; active: boolean; reduced: boolean }) {
+const NAV_ITEMS = [
+  { id: "mission", label: "Brief" },
+  { id: "demo", label: "Demo" },
+  { id: "architecture", label: "Architecture" },
+  { id: "gallery", label: "Gallery" },
+  { id: "telemetry", label: "Telemetry" },
+  { id: "deploy", label: "Deploy" },
+] as const
+
+function CountUpStat({
+  value,
+  label,
+  meta,
+  href,
+  active,
+  reduced,
+}: {
+  value: string
+  label: string
+  meta: string
+  href: string
+  active: boolean
+  reduced: boolean
+}) {
   const [shown, setShown] = React.useState(value)
   const animated = React.useRef(false)
 
@@ -29,15 +60,20 @@ function CountUpStat({ value, label, meta, active, reduced }: { value: string; l
   }, [active, reduced, value])
 
   return (
-    <div className="aa-stat">
-      <dt>{shown}</dt>
-      <dd>
-        <strong>{label}</strong>
-        <div className="aa-mono" style={{ color: "var(--aa-muted)", marginTop: 4 }}>
-          {meta}
+    <li className="aa-stat">
+      <a href={href} target="_blank" rel="noreferrer" className="aa-stat-link">
+        <div className="aa-stat-val">
+          <span>{shown}</span>
+          <ArrowUpRight size={16} className="aa-stat-ext" aria-hidden="true" />
         </div>
-      </dd>
-    </div>
+        <div className="aa-stat-desc">
+          <strong>{label}</strong>
+          <div className="aa-mono" style={{ color: "var(--aa-muted)", marginTop: 4 }}>
+            {meta}
+          </div>
+        </div>
+      </a>
+    </li>
   )
 }
 
@@ -54,6 +90,40 @@ export function PosterHeader({
   onToggleTheme: () => void
   reduced: boolean
 }) {
+  const [activeSection, setActiveSection] = React.useState<string>("mission")
+  const [mobileOpen, setMobileOpen] = React.useState(false)
+
+  React.useEffect(() => {
+    const ids = NAV_ITEMS.map((item) => item.id)
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null)
+    if (!elements.length || typeof IntersectionObserver !== "function") return
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id)
+        }
+      },
+      { rootMargin: "-22% 0px -58% 0px", threshold: [0.05, 0.25, 0.5] },
+    )
+    elements.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+
+  React.useEffect(() => {
+    if (!mobileOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [mobileOpen])
+
   return (
     <header className="aa-nav-wrap">
       <div className="aa-in">
@@ -65,15 +135,19 @@ export function PosterHeader({
           </a>
 
           <div className="aa-nav-links">
-            <a href="#mission">Mission</a>
-            <a href="#demo">Demo</a>
-            <a href="#gallery">Gallery</a>
-            <a href="#telemetry">Telemetry</a>
-            <a href="#deploy">Deploy</a>
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                data-active={activeSection === item.id}
+              >
+                {item.label}
+              </a>
+            ))}
           </div>
 
           <div className="aa-nav-controls">
-            <div className="aa-swatches" role="group" aria-label="Color palette">
+            <div className="aa-swatches aa-hide-mobile" role="group" aria-label="Color palette">
               {PALETTE_ORDER.map((id) => {
                 const p = PALETTES[id]
                 return (
@@ -103,12 +177,81 @@ export function PosterHeader({
               {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
             </button>
 
-            <a href="#demo" className="aa-btn aa-btn-solid aa-btn-sm">
+            <a
+              href={REPO_LINKS.gitlab}
+              target="_blank"
+              rel="noreferrer"
+              className="aa-btn aa-btn-line aa-btn-sm aa-hide-mobile"
+            >
+              <Code2 size={14} />
+              Source
+            </a>
+
+            <a href="#demo" className="aa-btn aa-btn-solid aa-btn-sm aa-hide-xs">
               Watch Demo
               <ArrowRight size={14} className="aa-arr" />
             </a>
+
+            <button
+              type="button"
+              className="aa-icon-btn aa-mobile-toggle"
+              onClick={() => setMobileOpen((open) => !open)}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            >
+              {mobileOpen ? <X size={17} /> : <Menu size={17} />}
+            </button>
           </div>
         </nav>
+
+        {mobileOpen && (
+          <div id="mobile-nav-drawer" className="aa-mobile-drawer">
+            <div className="aa-mobile-links">
+              {NAV_ITEMS.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  data-active={activeSection === item.id}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+            <div className="aa-mobile-meta">
+              <div className="aa-swatches" role="group" aria-label="Color palette">
+                {PALETTE_ORDER.map((id) => {
+                  const p = PALETTES[id]
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className="aa-swatch"
+                      data-active={palette === id}
+                      onClick={() => onSelectPalette(id)}
+                      aria-label={`${p.name} palette`}
+                      style={{
+                        background: `linear-gradient(135deg, ${p.colors[0]}, ${p.colors[5] ?? p.accent})`,
+                      }}
+                    />
+                  )
+                })}
+              </div>
+              <a
+                href={REPO_LINKS.gitlab}
+                target="_blank"
+                rel="noreferrer"
+                className="aa-btn aa-btn-solid aa-btn-sm"
+                onClick={() => setMobileOpen(false)}
+              >
+                <Code2 size={14} />
+                View Source
+                <ArrowUpRight size={14} />
+              </a>
+            </div>
+          </div>
+        )}
       </div>
     </header>
   )
@@ -124,7 +267,7 @@ export function PosterHero({
   onOpenHeroPhoto: () => void
 }) {
   const [pops, setPops] = React.useState(0)
-  const [wide, setWide] = React.useState(true)
+  const [wide, setWide] = React.useState(() => (typeof window !== "undefined" ? window.innerWidth >= 660 : true))
   const shellRef = React.useRef<HTMLDivElement | null>(null)
   const [statsRef, statsInView] = useInView(0.2)
 
@@ -144,9 +287,9 @@ export function PosterHero({
       kind: "text" as const,
       text: "Drive",
       font: DISPLAY_FONT,
-      fit: wide ? 0.9 : 1.04,
+      fit: wide ? 0.8 : 1.02,
       x: wide ? -0.02 : -0.03,
-      baseline: 0.82,
+      baseline: 0.83,
     }),
     [wide],
   )
@@ -159,15 +302,15 @@ export function PosterHero({
   return (
     <div ref={shellRef} id="top">
       <section className="aa-hero aa-sec">
-        {/* Orbiting geometric arcs (matching reference poster) */}
+        {/* Orbiting geometric arcs (cqi top offsets prevent height-driven CLS) */}
         <div className="aa-orbits" aria-hidden="true">
-          <svg style={{ left: "38%", top: "-30%", width: "86cqi", height: "86cqi" }} viewBox="0 0 100 100" fill="none">
+          <svg style={{ left: "38%", top: "-16cqi", width: "86cqi", height: "86cqi" }} viewBox="0 0 100 100" fill="none">
             <g className="aa-orbit-spin">
               <circle cx="50" cy="50" r="49" stroke="currentColor" strokeWidth=".16" />
               <circle cx="99" cy="50" r=".95" fill="var(--aa-blue)" />
             </g>
           </svg>
-          <svg style={{ left: "-22%", top: "30%", width: "58cqi", height: "58cqi" }} viewBox="0 0 100 100" fill="none">
+          <svg style={{ left: "-22%", top: "16cqi", width: "58cqi", height: "58cqi" }} viewBox="0 0 100 100" fill="none">
             <g className="aa-orbit-spin aa-orbit-spin-r">
               <circle cx="50" cy="50" r="49" stroke="currentColor" strokeWidth=".2" />
               <circle cx="50" cy="1" r="1.4" fill={pal.colors[6]} />
@@ -188,7 +331,7 @@ export function PosterHero({
           </svg>
         </div>
 
-        <h1 className="aa-sr">AUTOCAR — Autonomous Robot Driving for IROC Vienna 2026/27</h1>
+        <h1 className="aa-sr">AUTOCAR — Autonomous Robot Driving Engineering Case Study for IROC Vienna 2026/27</h1>
 
         {/* Giant interactive bubble-filled wordmark */}
         <div className="aa-wm">
@@ -202,7 +345,7 @@ export function PosterHero({
             onPop={() => setPops((p) => p + 1)}
           />
           <div className="aa-hero-mark">
-            <LogoMark size={142} follow reduced={reduced} title="AUTOCAR interactive compass" />
+            <LogoMark size={132} follow reduced={reduced} title="AUTOCAR interactive compass" />
             {wide && (
               <div className="aa-title aa-hero-title">
                 <span>AUTOCAR.</span>
@@ -214,7 +357,7 @@ export function PosterHero({
 
         <div className="aa-in">
           <div className="aa-hero-row">
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <span className="aa-issue-big">#009</span>
               {!wide && (
                 <div className="aa-title aa-hero-title">
@@ -222,32 +365,53 @@ export function PosterHero({
                   <span>IROC VIENNA</span>
                 </div>
               )}
+              <div className="aa-role-kicker aa-mono">
+                END-TO-END ROBOTICS · COMPUTER VISION · EMBEDDED · CAD
+              </div>
               <span className="aa-hint aa-mono" aria-live="polite">
                 <i className="aa-pop-dot" />
-                Click the bubbles. They pop.
+                Interactive canvas — click bubbles to pop
                 {pops > 0 && <b>{pops} popped</b>}
               </span>
             </div>
 
             <div className="aa-hero-copy">
-              <Asterisk size={20} />
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <Asterisk size={20} />
+                <span className="aa-label">Engineering Case Study · 332 FPS Local Autonomy</span>
+              </div>
               <p>
                 A 4WD differential-drive autonomous vehicle engineered for the{" "}
                 <strong>28th International Robot Olympiad (Vienna 2026/27)</strong> — pairing a validated
                 two-tier PETG chassis (<code>v009</code>), Raspberry Pi 5, IMX219-120 wide-angle vision, and a
-                reactive OpenCV behavior tree.
+                deterministic OpenCV behavior tree tested across <strong>31 unit</strong> and{" "}
+                <strong>35 CAD checks</strong>.
               </p>
+
+              <ul className="aa-stack-pills" aria-label="Core technology stack">
+                {TECH_STACK.map((item) => (
+                  <li key={item} className="aa-stack-pill aa-mono">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
               <div className="aa-ctas">
                 <a href="#demo" className="aa-btn aa-btn-solid">
                   Watch Ultimate Demo
                   <ArrowRight size={14} className="aa-arr" />
                 </a>
-                <a href="#telemetry" className="aa-btn aa-btn-line">
-                  Explore Real Telemetry
+                <a href={REPO_LINKS.gitlab} target="_blank" rel="noreferrer" className="aa-btn aa-btn-line">
+                  <Code2 size={14} />
+                  View Source
+                  <ArrowUpRight size={14} />
+                </a>
+                <a href="#architecture" className="aa-btn aa-btn-ghost">
+                  Architecture →
                 </a>
               </div>
               <div className="aa-credit">
-                <span>CHASSIS v009/v010 · 149 × 176 × 116.7 MM</span>
+                <span>149 × 176 × 116.7 MM · 7.47 MM MAX OFFSET</span>
                 <span>PI 5 · LGPIO 10 KHZ · 50% CAP</span>
               </div>
             </div>
@@ -287,7 +451,11 @@ export function PosterHero({
 
               <figure className="aa-hero-photo-frame">
                 <img
-                  src="./media/photos/hero-3q-front.png"
+                  src="./media/photos/hero-3q-front.webp"
+                  width={1280}
+                  height={720}
+                  loading="lazy"
+                  decoding="async"
                   alt="Assembled v009 Autonomous Driving Car on workbench"
                   onClick={onOpenHeroPhoto}
                 />
@@ -302,20 +470,21 @@ export function PosterHero({
 
             <div ref={statsRef}>
               <div className="aa-label" style={{ marginBottom: 14 }}>
-                Verified Repository Evidence
+                Verified Repository Evidence (Click to Audit Raw Artifacts)
               </div>
-              <dl className="aa-stats">
+              <ul className="aa-stats">
                 {VERIFIED_STATS.map((s) => (
                   <CountUpStat
                     key={s.label}
                     value={s.value}
                     label={s.label}
                     meta={s.meta}
+                    href={s.href}
                     active={statsInView}
                     reduced={reduced}
                   />
                 ))}
-              </dl>
+              </ul>
 
               <div
                 style={{

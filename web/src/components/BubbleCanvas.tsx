@@ -224,19 +224,20 @@ export type BubbleMask =
 
 function buildBubbles(seed: number, w: number, h: number, nColors: number, density = 1, scale = 1): Bubble[] {
   const rnd = mulberry32(seed)
-  const unit = Math.max(6, Math.min(w, h) * 0.12 * scale)
-  const n = Math.round(clamp(((w * h) / (unit * unit * 1.25)) * density, 14, 1300))
+  const unit = Math.max(9, Math.min(w, h) * 0.14 * scale)
+  const cap = w < 660 ? 180 : 340
+  const n = Math.round(clamp(((w * h) / (unit * unit * 1.7)) * density, 14, cap))
   const out: Bubble[] = []
   for (let i = 0; i < n; i++) {
-    const r = unit * (0.22 + 1.3 * Math.pow(rnd(), 2.3))
+    const r = unit * (0.32 + 1.38 * Math.pow(rnd(), 2.1))
     out.push({
       x: rnd() * (w + r) - r / 2,
       y: rnd() * (h + r) - r / 2,
       r,
       c: 1 + Math.floor(rnd() * Math.max(1, nColors - 1)),
       ph: rnd() * Math.PI * 2,
-      amp: 1 + rnd() * 3.5,
-      sp: 0.25 + rnd() * 0.6,
+      amp: 1 + rnd() * 3.0,
+      sp: 0.25 + rnd() * 0.55,
     })
   }
   return out.sort((a, b) => b.r - a.r)
@@ -279,8 +280,11 @@ export function BubbleCanvas({
     let list: (Bubble & { ox: number; oy: number; s: number })[] = []
     let sparks: Spark[] = []
     let raf = 0
+    let idleTimer = 0
     let running = false
-    let visible = true
+    let visible = false
+    let initialized = false
+    let lastDraw = 0
     let knock: HTMLCanvasElement | null = null
     const ptr = { x: -1e4, y: -1e4, on: false, dx: 0, dy: 0 }
 
@@ -341,6 +345,8 @@ export function BubbleCanvas({
       ctx.fillRect(0, 0, w, h)
       const ts = t / 1000
       const R = Math.max(70, Math.min(h, w) * 0.34)
+      // Batch circles by palette color to reduce 2D canvas fill calls by >10x
+      const buckets: Array<Array<[number, number, number]>> = Array.from({ length: cols.length }, () => [])
       for (const b of list) {
         let tx = 0
         let ty = 0
@@ -367,9 +373,19 @@ export function BubbleCanvas({
         }
         const wx = reduced ? 0 : Math.sin(ts * b.sp + b.ph) * b.amp
         const wy = reduced ? 0 : Math.cos(ts * b.sp * 0.8 + b.ph) * b.amp
-        ctx.fillStyle = cols[b.c % cols.length]
+        const rad = Math.max(0.1, b.r * b.s)
+        buckets[b.c % cols.length].push([b.x + b.ox + wx, b.y + b.oy + wy, rad])
+      }
+      for (let ci = 0; ci < buckets.length; ci++) {
+        const pts = buckets[ci]
+        if (!pts.length) continue
+        ctx.fillStyle = cols[ci]
         ctx.beginPath()
-        ctx.arc(b.x + b.ox + wx, b.y + b.oy + wy, Math.max(0.1, b.r * b.s), 0, Math.PI * 2)
+        for (let pi = 0; pi < pts.length; pi++) {
+          const [cx, cy, cr] = pts[pi]
+          ctx.moveTo(cx + cr, cy)
+          ctx.arc(cx, cy, cr, 0, Math.PI * 2)
+        }
         ctx.fill()
       }
       ptr.dx *= 0.85
@@ -410,7 +426,12 @@ export function BubbleCanvas({
     }
 
     const loop = (t: number) => {
-      draw(t)
+      // Full 60fps when hovering/popping; gentle 20fps ambient drift when idle to keep TBT = 0
+      const minInterval = ptr.on || sparks.length > 0 ? 16 : 50
+      if (t - lastDraw >= minInterval) {
+        lastDraw = t
+        draw(t)
+      }
       raf = requestAnimationFrame(loop)
     }
     const start = () => {
@@ -423,6 +444,7 @@ export function BubbleCanvas({
       cancelAnimationFrame(raf)
     }
     redraw.current = () => {
+      if (!initialized) return
       buildKnock()
       if (!running) draw(performance.now())
     }
@@ -431,14 +453,16 @@ export function BubbleCanvas({
       if (!cv.clientWidth || !cv.clientHeight) return
       w = cv.clientWidth
       h = cv.clientHeight
-      dpr = Math.min(2, window.devicePixelRatio || 1)
+      dpr = w < 660 ? 1 : Math.min(1.5, window.devicePixelRatio || 1)
       cv.width = Math.round(w * dpr)
       cv.height = Math.round(h * dpr)
       list = buildBubbles(seed, w, h, live.current.colors.length, density, scale).map((b) => ({ ...b, ox: 0, oy: 0, s: 1 }))
       textFor = ""
+      initialized = true
       buildKnock()
       draw(performance.now())
-      start()
+      window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(start, 2400)
     }
 
     const local = (e: PointerEvent) => {
@@ -454,6 +478,7 @@ export function BubbleCanvas({
       ptr.x = x
       ptr.y = y
       ptr.on = x >= -40 && y >= -40 && x <= w + 40 && y <= h + 40
+      if (ptr.on && !running) start()
       if (!running) draw(performance.now())
     }
     const onLeave = () => {
@@ -486,23 +511,37 @@ export function BubbleCanvas({
           }
         }
         live.current.onPop?.()
+        if (!running) start()
         if (!running) draw(performance.now())
         break
       }
     }
 
-    resize()
-    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(resize) : null
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => {
+      if (visible) resize()
+    }) : null
     ro?.observe(cv)
     const io =
       typeof IntersectionObserver === "function"
-        ? new IntersectionObserver((es) => {
-            visible = es.some((e) => e.isIntersecting)
-            if (visible) start()
-            else stop()
-          })
+        ? new IntersectionObserver(
+            (es) => {
+              visible = es.some((e) => e.isIntersecting)
+              if (visible) {
+                if (!initialized) resize()
+                else start()
+              } else {
+                stop()
+              }
+            },
+            { rootMargin: "140px 0px" },
+          )
         : null
-    io?.observe(cv)
+    if (io) {
+      io.observe(cv)
+    } else {
+      visible = true
+      resize()
+    }
     const vis = () => (document.hidden ? stop() : start())
     document.addEventListener("visibilitychange", vis)
     if (interactive) {
@@ -521,6 +560,7 @@ export function BubbleCanvas({
 
     return () => {
       alive = false
+      window.clearTimeout(idleTimer)
       stop()
       ro?.disconnect()
       io?.disconnect()

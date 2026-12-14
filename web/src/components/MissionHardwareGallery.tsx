@@ -53,7 +53,7 @@ export function MissionHardwareGallery({
     <section id="gallery" className="aa-sec aa-pad" style={{ borderTop: "1px solid var(--aa-line)" }}>
       <div className="aa-in">
         <div className="aa-meta aa-mono">
-          <span>03 / ISSUE-NUMBERED ARCHIVE</span>
+          <span>04 / ISSUE-NUMBERED ARCHIVE</span>
           <span>MISSIONS · HARDWARE · OPENSCAD v009</span>
           <span>CLICK ANY FRAME TO INSPECT</span>
         </div>
@@ -90,21 +90,24 @@ export function MissionHardwareGallery({
         <div className="aa-cards-grid">
           {items.map((item, idx) => (
             <article key={item.code} className="aa-card">
-              <div
-                className="aa-card-media"
-                role="button"
-                tabIndex={0}
-                aria-label={`Inspect ${item.title}`}
-                onClick={() => setActiveIndex(idx)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault()
-                    setActiveIndex(idx)
-                  }
-                }}
-              >
-                <img src={item.src} alt={item.title} className={item.contain ? "contain" : undefined} loading="lazy" />
-                <span className="aa-card-num">{item.code}</span>
+              <div className="aa-card-media-wrap">
+                <button
+                  type="button"
+                  className="aa-card-media"
+                  aria-label={`Inspect ${item.title}`}
+                  onClick={() => setActiveIndex(idx)}
+                >
+                  <img
+                    src={item.thumb}
+                    width={item.width}
+                    height={item.height}
+                    alt={item.title}
+                    className={item.contain ? "contain" : undefined}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <span className="aa-card-num" aria-hidden="true">{item.code}</span>
               </div>
 
               <div className="aa-card-body">
@@ -165,7 +168,13 @@ export function MissionHardwareGallery({
                 </button>
               </div>
             </div>
-            <img src={modalItem.src} alt={modalItem.title} />
+            <img
+              src={modalItem.src}
+              width={modalItem.width}
+              height={modalItem.height}
+              alt={modalItem.title}
+              decoding="async"
+            />
             <div style={{ color: "#cbd5e1", fontSize: 13.5 }}>{modalItem.description}</div>
           </div>
         </div>
