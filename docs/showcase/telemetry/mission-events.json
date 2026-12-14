@@ -1,0 +1,65 @@
+{
+  "total_ticks": 2029,
+  "duration_s": 33.817,
+  "distance_m": 4.1707,
+  "all_wheels_inside": true,
+  "max_center_offset_mm": 7.473,
+  "mean_step_ms": 2.449,
+  "p95_step_ms": 3.365,
+  "events": {
+    "barrier_stop": {
+      "t": 0.017,
+      "tick": 0,
+      "x": 0.85,
+      "y": 0.5
+    },
+    "barrier_open": {
+      "t": 2.433,
+      "tick": 145,
+      "x": 0.85,
+      "y": 0.5
+    },
+    "gap_hold_start": {
+      "t": 4.667,
+      "tick": 279,
+      "x": 1.2021,
+      "y": 0.5
+    },
+    "gap_reacquired": {
+      "t": 5.783,
+      "tick": 346,
+      "x": 1.3808,
+      "y": 0.5
+    },
+    "red_light_stop": {
+      "t": 6.933,
+      "tick": 415,
+      "x": 1.5621,
+      "y": 0.5
+    },
+    "green_light_go": {
+      "t": 9.533,
+      "tick": 571,
+      "x": 1.5621,
+      "y": 0.5
+    },
+    "pedestrian_stop": {
+      "t": 19.383,
+      "tick": 1162,
+      "x": 2.5011,
+      "y": 1.3507
+    },
+    "pedestrian_clear": {
+      "t": 22.0,
+      "tick": 1319,
+      "x": 2.5011,
+      "y": 1.3507
+    },
+    "finish": {
+      "t": 33.817,
+      "tick": 2028,
+      "x": 1.5488,
+      "y": 2.4991
+    }
+  }
+}

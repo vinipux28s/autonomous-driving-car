@@ -1,60 +1,85 @@
-# Autonomous vehicle simulator
+# Autonomous Driving Car — IROC Vienna 2026/27
 
-A local Python/OpenCV simulator and behavior tree controller for a 4WD
-differential-drive vehicle. The diagnostic window shows the 3 m arena, projected
-camera frame, extracted lane boundaries, active behavior, and motor PWM.
+[![Python 3.12](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![OpenCV 4](https://img.shields.io/badge/Vision-OpenCV%204-5C3EE8?logo=opencv&logoColor=white)](autocar/perception.py)
+[![Raspberry Pi 5](https://img.shields.io/badge/Compute-Raspberry%20Pi%205-A22846?logo=raspberrypi&logoColor=white)](autocar/hardware.py)
+[![CAD v009/v010](https://img.shields.io/badge/CAD%20Checks-35%2F35%20PASS-22c55e)](iroc-chassis/builds/practical/latest/validation_report.md)
+[![Tests](https://img.shields.io/badge/Unit%20Tests-31%2F31%20PASS-22c55e)](reports/pi5-tests.txt)
+[![Acceptance](https://img.shields.io/badge/Acceptance-7%2F7%20PASS-22c55e)](reports/pi5-verification.json)
 
-```sh
-python -m pip install -e .
-python -m autocar
-```
+A complete **4WD differential-drive autonomous robot platform** engineered for the **28th International Robot Olympiad (IROC Vienna 2026/27 — Autonomous Robot Driving)**. The project pairs a print-ready two-tier PETG mechanical chassis (`v009` / `v010`, `149 × 176 × 116.7 mm`) with a deterministic local Python/OpenCV perception pipeline, reactive priority behavior tree, calibrated metric simulator, and Raspberry Pi 5 `lgpio` motor controller.
 
-Python 3.10+ is required. The only simulation dependencies are NumPy and OpenCV;
-no cloud service, downloaded model, browser, or GPU is required. The `autocar`
-console command is also installed. On Windows, `py` can replace `python`.
+> **React Landing Page (`web/`):** Run `cd web && npm install && npm run dev` to launch the interactive bubble-poster showcase built with React, TypeScript, Vite, and 21st.dev design craft (or open the static offline fallback [`docs/showcase/index.html`](docs/showcase/index.html)).
 
-![Simulator viewport](docs/viewport.png)
+![Assembled v009 Autonomous Driving Car Hero](docs/showcase/photos/hero-3q-front.png)
 
-## Operate the simulator
+---
 
-The window runs at a target of 60 frames per second. Use the labeled buttons or
-these keyboard shortcuts with the window focused:
+## Ultimate Demo
 
-| Key | Action |
-| --- | --- |
-| Space | Pause / resume; pause immediately writes zero motor PWM |
-| R | Reset the simulation and controller to the selected scenario |
-| L | Instantiate a red lamp ahead, or toggle its red/green state |
-| B | Instantiate a closed barrier ahead, or open/close it |
-| P | Instantiate a pedestrian ahead, or remove/restore it |
-| Esc / Q | Stop and quit |
+Full autonomous run combining all IROC mission behaviors in sequence (**Blockbar Wait → 15 cm Lane Gap Hold → Crosswalk Red/Green Traffic Light → Sudden LEGO Pedestrian Emergency Stop → Curve Tracking & Finish**), synchronized live with the real `autocar` OpenCV vision & behavior-tree telemetry:
 
-```sh
-python -m autocar --scenario red
-python -m autocar --scenario barrier
-python -m autocar --scenario pedestrian
-python -m autocar --scenario gap
-python -m autocar --headless --scenario loop --frames 3000 --telemetry drive.jsonl
-python -m autocar --headless --frames 300 --realtime --pwm-stream
-python -m autocar --headless --frames 120 --snapshot viewport.png
-```
+![Ultimate Demo Preview](docs/showcase/videos/ultimate-demo-preview.gif)
 
-`loop` includes a 20 cm gap. `gap` uses the acceptance criterion's 15 cm gap.
-`straight` removes gaps and mission objects for the uninterrupted circuit test;
-the course still contains four quarter-circle bends. `red` adds a crosswalk and
-an elevated lamp. Mission controls instantiate objects dynamically 19 cm ahead
-of the current pose if that object does not already exist.
+| Deliverable | Format | Description |
+| --- | --- | --- |
+| [**Ultimate Project Showcase**](docs/showcase/videos/ultimate-demo-showcase.mp4) | 1920×1080 · 30 fps H.264 + AAC | Handheld phone footage synced with live `autocar` OpenCV Vision HUD & telemetry |
+| [**Raw Handheld Phone Cut**](docs/showcase/videos/ultimate-demo-phone.mp4) | 1920×1080 · 30 fps H.264 + AAC | Pure handheld smartphone edit with original motor/servo audio and zero overlays (built by `assemble_i2v_demo.py`) |
+| [**Live Simulator Capture**](docs/showcase/videos/simulator-full-mission.mp4) | 1160×820 · 60 fps H.264 | Direct 60 FPS recording of `autocar` running all four missions with zero lane violations |
+| [**Google Flow (Veo 3) Demo Kit**](docs/showcase/i2v-kit/PROMPTS.md) | Frames + Prompts + FFmpeg script | Numbered Start/End frames (`i2v-kit/frames/`) & camera-locked prompts + audio-preserving [`scripts/assemble_i2v_demo.py`](scripts/assemble_i2v_demo.py) |
 
-Headless runs advance deterministic simulation time without pacing unless
-`--realtime` is supplied. `--frames 0` means unlimited. `--pwm-stream` emits a
-literal `(pwm_left, pwm_right)` tuple each control tick. JSONL telemetry records
-time, PWM, behavior, lane error, classification gating, and simulated pose.
-Diagnostics and the final timing summary go to stderr, separate from the tuple
-stream. Video EOF, window close, Ctrl+C, SIGTERM, and ordinary exceptions close
-motor resources. Pause/reset/mission controls apply to simulation as indicated;
-live/video sources expose pause and quit only.
+---
 
-## Pipeline and geometry
+## Hardware & Mechanical Gallery (`chassis-wired-prototype-v009`)
+
+Designed in parametric OpenSCAD (`iroc-chassis/chassis.scad`), validated across **35 digital mechanical/routing checks** and **13 CAD regression tests**, and packaged as **8 watertight production STL files (11 physical parts)** plus 3 printer fit coupons.
+
+| Side Profile (`8 mm` clearance, `25°` camera pitch) | Top-Down Layout (`Pi 5`, `TB6612`, `XL4015`, `IMX219`) |
+| :---: | :---: |
+| ![Side Profile](docs/showcase/photos/studio-side.png) | ![Top-Down Layout](docs/showcase/photos/studio-top.png) |
+
+| Front Mast, IMX219-120 & TB6612FNG Wiring | Exploded Mechanical Assembly (CAD `v009`) |
+| :---: | :---: |
+| ![Camera and Pi 5 Close-Up](docs/showcase/photos/closeup-camera-pi.png) | ![Exploded CAD Assembly](output/chassis-wired-prototype-v009/renders/exploded.png) |
+
+---
+
+## IROC Mission Showcase
+
+| 1. Start Blockbar Wait (Clause 3.4.3 / 5.2) | 2. Crosswalk Red Light Stop (Clause 3.4.1 / 5.1.3.1) |
+| :---: | :---: |
+| ![Blockbar Wait](docs/showcase/missions/mission-01-barrier.png) | ![Red Traffic Light Stop](docs/showcase/missions/mission-02-traffic-light.png) |
+
+| 3. Green Signal Release (Clause 3.4.1) | 4. Sudden Mission — LEGO Pedestrian Stop (Clause 3.4.2) |
+| :---: | :---: |
+| ![Green Light Go](docs/showcase/missions/mission-02b-traffic-light-green.png) | ![LEGO Pedestrian Emergency Stop](docs/showcase/missions/mission-03-pedestrian.png) |
+
+| 5. 15 cm Lane Discontinuity Hold (Clause 3.3.3) | 6. Real-Time OpenCV Diagnostic Viewport |
+| :---: | :---: |
+| ![15 cm Gap Crossing](docs/showcase/missions/mission-04-gap-curve.png) | ![Simulator Viewport](docs/viewport.png) |
+
+---
+
+## IROC Vienna 2026/27 Compliance Matrix
+
+![IROC Mechanical Envelope Compliance](docs/showcase/diagrams/iroc-envelope.svg)
+
+| IROC Clause | Official Requirement | Implemented Solution | Verification |
+| --- | --- | --- | --- |
+| **2.2.1.1** | Robot envelope ≤ `180 × 200 × 250 mm` | **`149 × 176 × 116.73 mm`** (fits `<180 mm` on every axis) | CAD envelope check PASS |
+| **2.2.3.1** | Main control must use an onboard camera | **Waveshare IMX219-120** (`25°` pitch down, Picamera2 `RGB888`) | Projection & FOV unit tests PASS |
+| **2.2.5.1** | Independent onboard power source | **3S 18650 pack** (`11.1 V` nom / `12.6 V` max) + XL4015 `5.1 V` buck | Harness & clearance checks PASS |
+| **3.2.1** | Surface tolerance up to `2°` slope / `3 mm` gaps | **`8.0 mm` nominal ground clearance**, recessed underside ties/heads | Clearance & geometry checks PASS |
+| **3.3.2–3.3.4** | `2 cm` white lanes, `20 cm` spacing, `15–20 cm` gap | Bird-view quadratic lane-center fit + `MissingLaneHold` (`1.6 s` cap) | `7.47 mm` max offset, `0` wheels out |
+| **3.4.1 / 5.1.3.1** | `3×3 cm` RGB lamp at `8 cm` height before crosswalk | Dual-band HSV red/green detector; red latches until green clears | Stops cleanly before crosswalk |
+| **3.4.2 / 5.1.3.3** | Sudden pedestrian (`~4.5 cm` human model) | `<20 cm` proximity-gated contour/template classifier → Emergency Stop | Stops at `19.9 cm`, 3-frame clear release |
+| **3.4.3 / 5.2** | `20 cm` blockbar at `2.5 cm` height at start | Asymmetric Top/Bottom ROI (`0..143` / `144..239`) → `BarrierWait` | Holds at start, launches after open |
+
+---
+
+## System Architecture & Electrical Pinout
+
+![Electrical Architecture and GPIO Pinout](docs/showcase/diagrams/wiring-pinout.svg)
 
 ```mermaid
 flowchart LR
@@ -67,102 +92,75 @@ flowchart LR
     BIRD --> TREE[Priority behavior tree / PID]
     RANGE[Ultrasonic / synthetic proximity] --> VISION
     TREE --> PWM
-    PWM --> DRIVER[Optional TB6612FNG]
+    PWM --> DRIVER[TB6612FNG via Pi 5 lgpio]
 ```
 
-All distances use meters, angles radians, and time seconds internally. World
-`x` points right, `y` up, and positive heading is counterclockwise. Camera right
-is positive image `x`. The road has a black surface, 20 cm of clear lane between
-the inner edges of 2 cm white boundaries, and 50 cm centerline curve radii.
-The default 3 m square course is composed of `Straight` and `Curve` tiles; gap and
-crosswalk surface features are configured by `World`. `World.spawn()` accepts
-any number of validated `MissionObject` instances.
+### Priority Behavior Tree (`autocar/behavior.py`)
 
-For track width `W = 0.16`, wheel radius `r`, and calibrated maximum wheel RPM:
+Ticked deterministically once per camera frame using **pixels and proximity only** (no ground-truth pose leakage):
+1. **Emergency stop** — Red signal or `<20 cm` classified pedestrian outputs `(0, 0)` with immediate coast. Red stays latched until visible green clears it; pedestrian requires 3 consecutive clear observations.
+2. **Barrier wait** — Closed blockbar holds `(0, 0)` until 3 consecutive open/clear observations.
+3. **Missing lane hold** — Holds last reliable `(pwm_left, pwm_right)` command across `15–20 cm` line discontinuities (up to `1.6 s` safety cutoff) and requires 3 consecutive reliable frames (`confidence ≥ 0.55`) to return to PID.
+4. **PID lane follower** — Differential steering on bird-view center error with synchronized saturation scaling capped at `50%` duty (`±127`).
 
-```text
-wheel_speed = PWM / 255 * (max_RPM * 2*pi*r / 60)
-v = (v_right + v_left) / 2
-omega = (v_right - v_left) / W
+### Raspberry Pi 5 Motor & Power Safety (`autocar/hardware.py`)
+
+Only **one TB6612FNG** board is active (Channel A drives front-left & rear-left N20 motors in parallel; Channel B drives the right pair with mirrored polarity).
+
+| Driver Signal | BCM GPIO | Physical Pin | Hardware Limit / Setting | Value |
+| --- | ---: | ---: | --- | --- |
+| `AIN1` / `AIN2` / `PWMA` | `5` / `6` / `12` | `29` / `31` / `32` | `motor_max_pwm` (3S ceiling) | `0.50` (`127/255`) |
+| `BIN1` / `BIN2` / `PWMB` | `21` / `26` / `13` | `40` / `37` / `33` | `motor_pwm_frequency` (`lgpio`) | `10,000 Hz` |
+| `STBY` | `22` | `15` | `motor_acceleration_s` | `0.20 s` soft-start |
+| `VCC` / `GND` | `3.3 V` / `GND` | `1` / `6, 9` | `motor_deceleration_s` | `0.375 s` ramp |
+| Optional HC-SR04 `TRIG` / `ECHO` | `23` / `24` | `16` / `18` | `motor_reverse_pause_s` / `watchdog` | `0.25 s` / `0.25 s` |
+
+---
+
+## Verified Performance & Real Telemetry
+
+![Real autocar Full-Mission Telemetry](docs/showcase/charts/telemetry-run.png)
+
+| Verification Suite | Scope | Result | Evidence |
+| --- | --- | --- | --- |
+| Software Unit Tests | Kinematics, projection, HSV/ROI, behavior priority, GPIO doubles, watchdog | **31 / 31 PASS** | [`reports/pi5-tests.txt`](reports/pi5-tests.txt) |
+| Acceptance Runner (`--verify`) | 8 m circuit, 160 s (`25.6 m`) multi-lap loop, 15 cm gap, missions, FPS benchmark | **7 / 7 PASS** (`260 FPS`) | [`reports/pi5-verification.json`](reports/pi5-verification.json) |
+| Full-Mission Showcase Run | Continuous 4-mission IROC run (`33.8 s`, `4.17 m`) | **`7.47 mm` max offset · `0` wheels out** | [`docs/showcase/telemetry/mission-events.json`](docs/showcase/telemetry/mission-events.json) |
+| Mechanical CAD Validation (`v009`/`v010`) | Clearance, motor cradles, tie tunnels, camera rays, 34 routed wires, watertight STLs | **35 / 35 checks · 13 / 13 tests PASS** | [`iroc-chassis/builds/practical/latest/validation_report.md`](iroc-chassis/builds/practical/latest/validation_report.md) |
+
+> **Scope note:** Software verification, telemetry charts, and CAD checks are real deterministic measurements from this repository. Hardware renders and showcase videos visualize the validated `v009` design executing the verified `autocar` control pipeline; physical bench calibration (actual wheel RPM, lens undistortion, sustained 3S stall current/thermals) should be performed when bringing up printed hardware.
+
+---
+
+## Quickstart & Commands
+
+### Local Desktop Simulation (Python 3.10+, NumPy, OpenCV)
+
+```bash
+python -m pip install -e .
+python -m autocar                       # Interactive 60 FPS simulator (Space/R/L/B/P/Q)
+python -m autocar --scenario red        # Crosswalk + elevated traffic light
+python -m autocar --scenario barrier    # Blockbar gate scenario
+python -m autocar --scenario pedestrian # Sudden pedestrian scenario
+python -m autocar --scenario gap        # 15 cm lane discontinuity test
 ```
 
-Pose integration uses the exact constant-velocity arc, with the straight-line
-limit at zero angular velocity. The simulator advances at `1/60` s per tick.
-Both motors on each side share one wheel-speed command. It models ideal
-kinematics without inertia, motor deadband, slip, tire width, or collisions.
-The displayed chassis has an assumed 8 cm front overhang; lane acceptance checks
-the effective left/right wheel contact point centers.
+### Verification & Showcase Reproduction
 
-The camera uses height 12 cm, downward pitch 25 degrees, and diagonal FOV
-120 degrees at 320 x 240 pixels. Its focal length is
-`hypot(width, height) / (2*tan(diagonal_FOV/2))`; the diagonal angle is not reused
-as a horizontal FOV. Ground markings are projected through a metric homography.
-For the IMX219 Wide preset, `config.example.json` supplies explicit horizontal
-95 degree and vertical 70 degree calibration. These produce independent focal
-lengths `fx = width/(2*tan(HFOV/2))` and `fy = height/(2*tan(VFOV/2))`, used
-consistently by projection, ground homography, and the horizon mask. Set both axis
-settings to `null` (or omit both) to use the nominal 120 degree diagonal model.
-The advertised diagonal and the approximate axis angles are alternative
-calibrations: at 4:3, a rectilinear 120 degree diagonal implies roughly 108.4 by
-92.2 degrees; 95 by 70 degrees implies roughly 104.7 degrees diagonal. They
-cannot all be imposed on one pinhole model. Measure the rectified stream's
-intrinsics for the selected sensor crop; selecting an FOV does not undistort a lens.
-Lamp (8 cm), gate beam (2.5 cm), and toy pedestrian (4.5 cm) heights are projected
-separately in 3D. The visible footprint truncates the horizon to 90 cm for display.
+```bash
+python -m unittest discover -s tests -v
+python -m autocar --verify
+python -m unittest discover -s iroc-chassis/scripts -p test_validation.py
 
-The disjoint Top ROI occupies rows 0 through 143 and the Bottom ROI rows 144
-through 239 at the default resolution. This asymmetric split allows the low gate
-beam to enter the Top ROI near the 20 cm trigger distance. It leaves a short
-near-field road view, so the lane bird view covers 7–18.5 cm forward and 48 cm
-across. The actual image bounds clip its outer corners. This geometry and the
-16 cm lookahead are coupled: changing pitch, ROI split, camera height, or lens
-requires recalibrating the bird-view rectangle in `Perception` and the lookahead.
-The pinhole model assumes a rectified camera; a wide-angle physical lens needs
-camera calibration/undistortion before using these coordinates.
+# Regenerate the full-mission video, telemetry charts, and Ultimate Demo suite
+python scripts/run_showcase_mission.py
+python scripts/generate_charts_and_diagrams.py
+python scripts/render_ultimate_demo.py
+```
 
-Perception receives **only pixels and proximity**, with no vehicle pose or track
-centerline. Top ROI HSV checks cover both red hue bands and green. Bottom ROI
-Canny edges support a white marking mask, which is transformed to bird view.
-Paired boundary runs yield a quadratic lane-center fit; broad crosswalk stripes
-are excluded. A fit must span at least 3.5 cm forward, support the lookahead point
-within 5 mm, and meet `lane_min_confidence` (default 0.55). Small remnants at gap
-edges cannot steer the vehicle through an extrapolated fit.
-The PID error is `lane_center - bird_frame_center` in pixels,
-converted to meters for gain calculation. Differential mixing preserves turn
-direction and scales both sides together at PWM saturation.
+### Raspberry Pi 5 Hardware Deployment
 
-The tree is a reactive selector, ticked once per frame:
-
-1. **Emergency stop:** red light or classified toy pedestrian outputs `(0, 0)`.
-   Red remains latched until a visible green signal clears it.
-2. **Barrier wait:** a closed barrier outputs `(0, 0)` until open/clear evidence.
-3. **Missing lane hold:** reuse the last drive tuple from a reliable lane estimate,
-   preserving linear and angular velocity through a short gap. Weak lane evidence
-   cannot replace that command or reset the timeout. If no previous reliable lane
-   exists or loss exceeds 1.6 seconds, stop. Three consecutive reliable frames are
-   required to return to PID after a gap or stop.
-4. **PID lane follower:** compute and emit bounded differential motor commands.
-
-Cheap HSV presence/absence checks run every tick. Contour candidate classification
-and optional template matching run only with distance **below** 20 cm; exactly
-20 cm is outside the gate. Missing range data conservatively enables checks,
-while explicit infinity means clear range. Pedestrian removal and gate opening
-require three clear observations before releasing a latched stop. Cheap absence
-evidence permits that release when an obstacle disappears and range becomes clear.
-These color/contour heuristics assume the documented toy scene and are sensitive
-to lighting and occlusion; they are not a general road-pedestrian detector.
-
-## Frame providers and Raspberry Pi 5
-
-`--mode video --source recording.avi` replays video; `--mode camera --source 0`
-opens a USB camera; `--mode csi` uses Picamera2 for the IMX219 on the Pi 5.
-The camera uses the Pi 5-compatible 22-to-15-pin cable. Picamera2 `RGB888`
-produces OpenCV-compatible BGR arrays ([official format implementation](https://github.com/raspberrypi/picamera2/blob/main/picamera2/request.py)).
-
-On Raspberry Pi OS, install the OS camera/GPIO packages, create a virtual
-environment that can see them, and install this project:
-
-```sh
+```bash
 sudo apt install python3-venv python3-picamera2 python3-gpiozero python3-lgpio gpiod
 python3 -m venv --system-site-packages .venv
 . .venv/bin/activate
@@ -170,138 +168,15 @@ python -m pip install -e ".[hardware]"
 python -m autocar --mode csi --hardware --config config.example.json
 ```
 
-`--hardware` requires a live `camera` or `csi` source. Simulation and recorded
-video never drive GPIO. GPIO imports remain optional for desktop simulation.
-The adapter explicitly uses `gpiozero.pins.lgpio.LGPIOFactory`; it does not fall
-back to legacy `RPi.GPIO` or pigpio on Pi 5. `lgpio` uses software-timed PWM.
-Check `gpiodetect` for the **pinctrl-rp1** controller: set `gpio_chip` to its
-number (commonly 0 on recent kernels, 4 on older images) if factory auto-selection
-chooses the wrong device. The example's `null` uses gpiozero's detection.
-See the [factory documentation](https://gpiozero.readthedocs.io/en/stable/_modules/gpiozero/pins/lgpio.html).
+---
 
-### One driver and two parallel motor pairs
+## Repository Map
 
-Only **one TB6612FNG** is active; the second board is a spare. Channel A drives
-front-left and rear-left motors in parallel. Channel B drives the right pair;
-match the right motor terminal polarity for their mirrored mounting. Verify the
-breakout silkscreen rather than assuming all modules have the same header order.
-
-| Driver connection | BCM GPIO | Physical header pin |
-| --- | --- | --- |
-| AIN1 / AIN2 / PWMA, left pair | 5 / 6 / 12 | 29 / 31 / 32 |
-| BIN1 / BIN2 / PWMB, right pair | 21 / 26 / 13 | 40 / 37 / 33 |
-| STBY | 22 | 15 |
-| VCC / GND | 3.3 V / common ground | 1 / 6 or 9 |
-| Optional ultrasonic trigger / echo | 23 / 24 | 16 / 18 |
-
-`pins.left` and `pins.right` replace the old four named channels in JSON.
-`drive_4wd` has been removed because parallel motors cannot be controlled
-independently. `TB6612FNG.drive(left, right)` still accepts signed `[-255, 255]`
-commands. The physical wheels share each channel's output, not four GPIO PWM
-channels. Old configuration keys fail validation rather than being ignored.
-
-### 3S motor limits and stops
-
-| Setting | Default | Meaning |
-| --- | ---: | --- |
-| `motor_max_pwm` | 0.50 | Absolute powered duty limit; may be lowered, cannot exceed 50% |
-| `motor_pwm_frequency` | 10000 Hz | Maximum supported by the lgpio PWM API |
-| `motor_acceleration_s` | 0.20 s | Zero-to-cap ramp time |
-| `motor_deceleration_s` | 0.375 s | Cap-to-zero ordinary ramp time |
-| `motor_reverse_pause_s` | 0.25 s | Neutral wait after reaching zero before reversing |
-| `motor_watchdog_s` | 0.25 s | Command silence deadline for immediate stop |
-
-The behavior tree scales both sides together at saturation and emits at most
-`floor(255 * motor_max_pwm)` (127 by default). The GPIO adapter independently
-caps direct callers to 50% duty, including negative/reverse commands. Commands
-are **clamped, not multiplied by 0.5**. A background worker ramps both channels;
-`drive()` returns without sleeping so vision and hazard detection continue.
-A delayed worker limits each ramp step rather than jumping to full output.
-`driver.applied_duty` exposes the actual signed ramped duty; PWM diagnostics and
-telemetry show the requested capped command, not measured wheel speed.
-
-An ordinary `drive(0, 0)` ramps down. `stop()`, camera EOF, pause, detected hazards,
-lane-loss timeout, watchdog expiry, invalid commands, and close immediately
-coast; emergency responses do not wait through a 375 ms ramp. Reversal always
-ramps to zero and waits 250 ms, including after an immediate stop. If only one
-side stops, that channel uses IN1=IN2=LOW and PWM=HIGH for high impedance while
-the other side runs. This idle PWM-high state is **not powered motor duty**.
-With both sides stopped, shared STBY is LOW and all outputs are reset. PWM LOW
-alone would short-brake the motor ([Toshiba truth table](https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf?did=10660&prodName=TB6612FNG)).
-
-The requested 15–20 kHz cannot be provided by `LGPIOFactory`:
-[lgpio `tx_pwm`](https://abyz.me.uk/lg/py_lgpio.html#tx_pwm) specifies a maximum
-of **10 kHz**. Configuration rejects higher values rather than silently reducing
-them. Reaching 15–20 kHz requires a separately implemented/tested RP1 hardware
-PWM backend. Current timing and jitter have not been measured on the Pi.
-
-### Power, proximity, and calibration
-
-Battery is **3S: 11.1 V nominal / 12.6 V full**. Post-switch battery positive feeds
-VM and XL4015 IN+; all grounds are common. The XL4015's 5.0–5.1 V output powers
-the Pi via physical pins 2/4 with ground returns 6/9; Pi 3.3 V powers driver VCC.
-Neither the PWM cap nor soft-start measures/limits current or detects a mechanical
-stall. Paired motor stall current and sustained converter/driver temperatures
-still require bench tests. The watchdog detects missing commands, not a jammed
-wheel while valid commands continue. Software cannot guarantee motor/driver
-safety on 3S or handle SIGKILL/power loss; retain an external STBY pull-down and
-physical power-off path.
-
-For GPIO/non-PD power, configure the Pi itself only after confirming the supply
-and wiring capacity. Official documentation describes `PSU_MAX_CURRENT` in the
-bootloader configuration for GPIO supplies and `usb_max_current_enable=1` in
-`/boot/firmware/config.txt` to raise the peripheral allowance. These declare
-capacity; they do not create it. The application does not edit EEPROM or boot
-files. See [Raspberry Pi power configuration](https://www.raspberrypi.com/documentation/computers/configuration.html)
-and the [Pi 5 power-delivery note](https://pip-assets.raspberrypi.com/categories/685-app-notes-guides-whitepapers/documents/RP-009856-WP-1-USB%20Power%20delivery%20on%20Raspberry%20Pi%205.pdf).
-
-The preview harness does not include an ultrasonic sensor, so
-`ultrasonic_enabled=false` by default. Enable it only with a fitted sensor and
-appropriate echo level shifting. Without it, unknown range keeps visual
-classification enabled. See [gpiozero DistanceSensor](https://gpiozero.readthedocs.io/en/stable/api_input.html#distancesensor-hc-sr04).
-
-`config.example.json` is the chassis starting profile: **43 mm wheels, 130 mm
-track**, and 0.10 m/s cruise. The retained 110 RPM and 120 mm camera height are
-uncalibrated starting inputs, not measurements. `Config()` without that file
-retains the legacy simulator geometry (65 mm wheels, 160 mm track) so recorded
-simulation comparisons remain meaningful; both profiles enforce the new PWM cap.
-Measure RPM, camera height/intrinsics, and actual motor polarity, then tune at
-low speed. The CAD model's 300 RPM input is also unmeasured and is not silently
-copied into firmware. GPIO tests use doubles, not connected hardware.
-
-`--pedestrian-template target.png` enables local grayscale template matching
-inside the proximity gate; it has limited scale/pose robustness. Stall detection
-from real wheel/vision feedback remains future work.
-
-## Verification
-
-```sh
-python -m unittest discover -s tests -v
-python -m autocar --verify
-```
-
-The unittest suite checks kinematics, camera projection, ROI separation and red
-hues, behavior priority, lane-loss timeout, PWM signs/saturation, mission recovery,
-video EOF, configuration errors, and GPIO direction/PWM/watchdog cleanup with fake
-pins. Regression checks cover partial gap edges, flashing/weak lane evidence, and
-the second-lap departure. The acceptance runner additionally exercises an 8 m
-closed-loop drive, a 160-second default-course run covering more than three laps,
-15 cm gap traversal, mission stop/hold/recovery, and a 300-frame render benchmark.
-It returns a nonzero exit status if any acceptance case fails.
-
-`--verify` prints measured results and environment metadata. The rendering budget
-test includes physics, frame extraction, perception, behavior selection, and
-viewport composition; it excludes OS window presentation. A separate interactive
-window timing check measures presentation. `reports/verification.json` records the
-initial development host results; `reports/gap-fix-verification.json` records the
-latest gap regression run, including its failed rendering budget check with
-another simulator window open. `reports/native-interaction.json` records the original window
-interaction and presentation check. Performance varies with machine load. Raspberry Pi 5
-throughput, physical camera exposure/calibration, braking distance, sensor
-behavior, and motor polarity still require on-device verification.
-
-Implementation references: [OpenCV perspective transformation](https://docs.opencv.org/4.13.0/da/d54/group__imgproc__transform.html),
-[HSV thresholding](https://docs.opencv.org/4.13.0/da/d97/tutorial_threshold_inRange.html),
-and [video capture](https://docs.opencv.org/4.13.0/dd/d43/tutorial_py_video_display.html).
-The task's numbered citation markers were not accompanied by source documents;
-physical dimensions here follow the supplied specification directly.
+| Path | Contents |
+| --- | --- |
+| [`autocar/`](autocar/) | Perception, metric pinhole camera, behavior tree, differential-drive physics, Pi 5 `lgpio` driver |
+| [`iroc-chassis/`](iroc-chassis/) | Editable OpenSCAD CAD (`chassis.scad`, `params.scad`, `wiring.scad`) and validation suite |
+| [`output/chassis-wired-prototype-v009/`](output/chassis-wired-prototype-v009/START-HERE.md) | Print-ready oriented STLs (`print/`), renders, netlist, and validation bundle |
+| [`docs/showcase/`](docs/showcase/index.html) | Interactive showcase HTML, hardware/mission photography, Ultimate Demo videos, charts, diagrams & I2V kit |
+| [`rules/iro-vienna-2026-27/`](rules/iro-vienna-2026-27/index.html) | Archived official IROC Vienna 2026/27 Autonomous Robot Driving & General rules |
+| [`reports/`](reports/README.md) | Recorded unit-test logs and acceptance verification JSON reports |

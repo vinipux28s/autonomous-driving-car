@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 460" width="1120" height="460" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <rect width="1120" height="460" rx="18" fill="#0f172a"/>
+  <text x="40" y="48" fill="#f8fafc" font-size="24" font-weight="700">IROC Vienna 2026/27 Envelope Compliance (Clause 2.2.1.1)</text>
+  <text x="40" y="74" fill="#94a3b8" font-size="14">Robot fits conservatively under 180 mm on EVERY axis — orientation-independent compliance with 180 × 200 × 250 mm limit</text>
+
+  <!-- Top view box -->
+  <g transform="translate(50, 110)">
+    <text x="0" y="0" fill="#cbd5e1" font-size="14" font-weight="600">TOP-DOWN FOOTPRINT (Width × Length)</text>
+    <!-- Allowed 180x200 box (scale 1.35 px/mm) -->
+    <rect x="0" y="18" width="243" height="270" rx="6" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="8,5"/>
+    <text x="252" y="38" fill="#fca5a5" font-size="12">IROC Max: 180 × 200 mm</text>
+    <!-- Actual 149x176 car -->
+    <rect x="21" y="34" width="201" height="238" rx="10" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2.5"/>
+    <!-- Wheels -->
+    <rect x="6" y="56" width="24" height="58" rx="4" fill="#334155" stroke="#94a3b8"/>
+    <rect x="213" y="56" width="24" height="58" rx="4" fill="#334155" stroke="#94a3b8"/>
+    <rect x="6" y="190" width="24" height="58" rx="4" fill="#334155" stroke="#94a3b8"/>
+    <rect x="213" y="190" width="24" height="58" rx="4" fill="#334155" stroke="#94a3b8"/>
+    <text x="121" y="148" fill="#f8fafc" font-size="16" font-weight="700" text-anchor="middle">149 × 176 mm</text>
+    <text x="121" y="170" fill="#7dd3fc" font-size="12" text-anchor="middle">Wheelbase 130 / Track 130</text>
+    <text x="121" y="314" fill="#4ade80" font-size="13" font-weight="600" text-anchor="middle">PASS  (-31 mm W / -24 mm L margin)</text>
+  </g>
+
+  <!-- Side view box -->
+  <g transform="translate(470, 110)">
+    <text x="0" y="0" fill="#cbd5e1" font-size="14" font-weight="600">SIDE ELEVATION (Length × Height)</text>
+    <!-- Allowed 200x250 box (scale 1.05 px/mm) -->
+    <rect x="0" y="18" width="210" height="262" rx="6" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="8,5"/>
+    <text x="218" y="38" fill="#fca5a5" font-size="12">IROC Max Height: 250 mm</text>
+    <!-- Ground line -->
+    <line x1="-15" y1="280" x2="240" y2="280" stroke="#64748b" stroke-width="2"/>
+    <!-- Actual car 176x116.7 -->
+    <rect x="12" y="157" width="185" height="114" rx="8" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2.5"/>
+    <!-- Lower clearance bar -->
+    <rect x="12" y="271" width="185" height="9" fill="#0f172a"/>
+    <circle cx="46" cy="257" r="23" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+    <circle cx="164" cy="257" r="23" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+    <text x="104" y="205" fill="#f8fafc" font-size="15" font-weight="700" text-anchor="middle">H = 116.73 mm</text>
+    <text x="104" y="226" fill="#7dd3fc" font-size="12" text-anchor="middle">8 mm ground clearance</text>
+    <text x="105" y="314" fill="#4ade80" font-size="13" font-weight="600" text-anchor="middle">PASS  (-133 mm height margin)</text>
+  </g>
+
+  <!-- Key Specs Card -->
+  <g transform="translate(800, 118)">
+    <rect width="285" height="275" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+    <text x="20" y="34" fill="#f8fafc" font-size="16" font-weight="700">Verified v009 / v010 Specs</text>
+    <g font-size="13" fill="#cbd5e1">
+      <text x="20" y="68">Dimensions:  149 × 176 × 116.7 mm</text>
+      <text x="20" y="94">Deck Thickness:  4.0 mm PETG</text>
+      <text x="20" y="120">Inter-Deck Gap:  35 mm M3 spacers</text>
+      <text x="20" y="146">Ground Clearance:  8.0 mm nominal</text>
+      <text x="20" y="172">Wheels:  4× 43 × 19 mm (K346)</text>
+      <text x="20" y="198">Est. Mass:  621.5 g (208.5 g PETG)</text>
+      <text x="20" y="224">CAD Validation:  35 / 35 checks PASS</text>
+      <text x="20" y="250" fill="#4ade80" font-weight="600">STLs:  8 print files (11 parts)</text>
+    </g>
+  </g>
+</svg>
