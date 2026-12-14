@@ -1,5 +1,5 @@
 # Multi-stage build for AUTOCAR React Landing Page (internal port 3000, Caddy reverse proxy)
-FROM node:22-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
 WORKDIR /app
 
 COPY web/package.json web/package-lock.json ./
