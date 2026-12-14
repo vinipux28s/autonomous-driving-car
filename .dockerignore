@@ -18,3 +18,6 @@ web/node_modules
 web/dist
 *.egg-info
 *.tmp.avi
+.fuse_hidden*
+**/.fuse_hidden*
+web/tsconfig.tsbuildinfo
