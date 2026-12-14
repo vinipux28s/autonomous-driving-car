@@ -94,17 +94,210 @@ export const PALETTES: Record<PaletteName, PosterPalette> = {
 
 export const PALETTE_ORDER: PaletteName[] = ["cobalt", "aurora", "nebula", "solar"]
 
+export const REPO_LINKS = {
+  gitlab: "https://gitlab.com/vinipux28/autonomous-car",
+  gitlabBlob: "https://gitlab.com/vinipux28/autonomous-car/-/blob/main",
+  gitlabPipelines: "https://gitlab.com/vinipux28/autonomous-car/-/pipelines",
+  github: "https://github.com/VOOleksandrov22burgas/autonomous-driving-car",
+} as const
+
+export const TECH_STACK = [
+  "Python 3.12",
+  "OpenCV 4",
+  "Raspberry Pi 5 · lgpio",
+  "OpenSCAD Parametric CAD",
+  "React · TypeScript",
+  "Docker ARM64 · GitLab CI",
+] as const
+
 export interface VerifiedStat {
   value: string
   label: string
   meta: string
+  href: string
 }
 
 export const VERIFIED_STATS: VerifiedStat[] = [
-  { value: "31/31", label: "Unit & Hardware-Double Tests", meta: "Kinematics, ROI, lgpio, watchdog" },
-  { value: "35/35", label: "OpenSCAD CAD Digital Checks", meta: "v009/v010 watertight STLs" },
-  { value: "7.47 mm", label: "Peak Centerline Lane Offset", meta: "100% wheels inside 20 cm lane" },
-  { value: "332 FPS", label: "Vision + Control Capacity", meta: "p95 tick 3.29 ms vs 16.7 ms budget" },
+  {
+    value: "31/31",
+    label: "Unit Tests + 7/7 Acceptance",
+    meta: "Kinematics, ROI, lgpio doubles, watchdog",
+    href: `${REPO_LINKS.gitlabBlob}/reports/pi5-tests.txt`,
+  },
+  {
+    value: "35/35",
+    label: "OpenSCAD CAD + 13/13 Checks",
+    meta: "Watertight v009/v010 STLs & 34 wire paths",
+    href: `${REPO_LINKS.gitlabBlob}/iroc-chassis/builds/practical/latest/validation_report.md`,
+  },
+  {
+    value: "7.47 mm",
+    label: "Peak Centerline Lane Offset",
+    meta: "4.17 m full run · 100% wheels inside 20 cm lane",
+    href: `${REPO_LINKS.gitlabBlob}/docs/showcase/telemetry/mission-events.json`,
+  },
+  {
+    value: "332 FPS",
+    label: "Vision + Control Throughput",
+    meta: "p95 tick 3.37 ms vs 16.7 ms 60 Hz budget",
+    href: `${REPO_LINKS.gitlabBlob}/reports/pi5-verification.json`,
+  },
+]
+
+export interface ArchitectureStage {
+  id: string
+  step: string
+  title: string
+  module: string
+  href: string
+  rate: string
+  summary: string
+  inputs: string
+  outputs: string
+  guarantee: string
+}
+
+export const ARCHITECTURE_STAGES: ArchitectureStage[] = [
+  {
+    id: "capture",
+    step: "01",
+    title: "Frame Capture & Metric Sim",
+    module: "autocar/camera.py · world.py",
+    href: `${REPO_LINKS.gitlabBlob}/autocar/camera.py`,
+    rate: "320×240 BGR · 60 Hz",
+    summary:
+      "Unified FrameProvider abstraction feeds identical BGR frames from either Picamera2 (IMX219-120 CSI at 25° downward pitch) or the calibrated 3×3 m pinhole simulator.",
+    inputs: "IMX219 CSI stream or differential-drive sim state",
+    outputs: "Rectified 320×240 BGR frame + optional proximity reading",
+    guarantee: "Zero arena ground-truth pose ever crosses into perception or control.",
+  },
+  {
+    id: "perception",
+    step: "02",
+    title: "Asymmetric Signal & Road Perception",
+    module: "autocar/perception.py",
+    href: `${REPO_LINKS.gitlabBlob}/autocar/perception.py`,
+    rate: "mean 2.45 ms / frame",
+    summary:
+      "Splits the frame into an upper signal ROI (rows 0..143) for elevated 8 cm RGB traffic lamps and a lower road ROI (rows 144..239) for white lanes, blockbar stripes, and <20 cm pedestrian contours.",
+    inputs: "320×240 BGR frame + proximity range",
+    outputs: "Observation(red, green, barrier, pedestrian, lane_error, confidence)",
+    guarantee: "Dual-band HSV red detection ignores crosswalk stripes via area/aspect filtering.",
+  },
+  {
+    id: "homography",
+    step: "03",
+    title: "Bird-View Homography & Lane Fit",
+    module: "autocar/perception.py",
+    href: `${REPO_LINKS.gitlabBlob}/autocar/perception.py`,
+    rate: "7.47 mm max error",
+    summary:
+      "Warps the near-field trapezoid into a top-down bird-view plane, fits left/right white lane edges into a centerline offset, and scores tracking confidence to detect 15–20 cm line gaps.",
+    inputs: "Lower road ROI binary white mask",
+    outputs: "Normalized lateral error, heading curvature, confidence ∈ [0, 1]",
+    guarantee: "Keeps all 4 wheels inside the 20 cm IROC lane across 90° curves & unmarked gaps.",
+  },
+  {
+    id: "behavior",
+    step: "04",
+    title: "Priority Behavior Tree & PID",
+    module: "autocar/behavior.py",
+    href: `${REPO_LINKS.gitlabBlob}/autocar/behavior.py`,
+    rate: "Deterministic Selector",
+    summary:
+      "Evaluates strict safety priority every tick: EmergencyStop (red latch / <20 cm LEGO pedestrian) → BarrierWait → MissingLaneHold (1.6 s cap) → PID lane follower with synchronized saturation.",
+    inputs: "Perception Observation + frame dt",
+    outputs: "Signed (pwm_left, pwm_right) capped to ±127 (50% 3S duty)",
+    guarantee: "3-frame clear hysteresis prevents chatter on flickering signals or obstacle edges.",
+  },
+  {
+    id: "hardware",
+    step: "05",
+    title: "Non-Blocking MotorRamp & Pi 5 lgpio",
+    module: "autocar/hardware.py",
+    href: `${REPO_LINKS.gitlabBlob}/autocar/hardware.py`,
+    rate: "100 Hz ramp · 10 kHz PWM",
+    summary:
+      "A dedicated 100 Hz worker enforces soft-start (0.20 s), decel ramp (0.375 s), 0.25 s reverse dead-time, and a 0.25 s deadman watchdog over Pi 5 lgpio without blocking vision ticks.",
+    inputs: "Target (pwm_left, pwm_right) tuple",
+    outputs: "TB6612FNG AIN/BIN/STBY & 10 kHz PWMA/PWMB hardware signals",
+    guarantee: "Emergency stop() coasts immediately without bypassing reversal protection.",
+  },
+  {
+    id: "cad-ci",
+    step: "06",
+    title: "Parametric CAD & Multi-Arch CI/CD",
+    module: "iroc-chassis/chassis.scad · .gitlab-ci.yml",
+    href: `${REPO_LINKS.gitlabBlob}/.gitlab-ci.yml`,
+    rate: "35/35 CAD · ARM64 CD",
+    summary:
+      "Parametric OpenSCAD generates 8 watertight PETG STLs verified by automated geometry/harness tests, while GitLab CI cross-builds multi-arch amd64/arm64 Docker images and deploys behind Caddy TLS.",
+    inputs: "Parametric CAD specs + React/Vite showcase",
+    outputs: "11 printable PETG parts + zero-port HTTPS production container",
+    guarantee: "149 × 176 × 116.7 mm envelope (under 180 mm on every axis) & zero-hardware CI tests.",
+  },
+]
+
+export interface EngineeringDecision {
+  code: string
+  domain: string
+  title: string
+  challenge: string
+  solution: string
+  outcome: string
+  fileLabel: string
+  href: string
+}
+
+export const ENGINEERING_DECISIONS: EngineeringDecision[] = [
+  {
+    code: "DECISION 01",
+    domain: "Computer Vision · Safety",
+    title: "Zero-Leakage Vision & 3-Frame Hysteresis",
+    challenge:
+      "Simulators often cheat with ground-truth pose, while real cameras flicker on glossy track lighting or zebra stripes near traffic lamps.",
+    solution:
+      "Enforced strict pixel-only FrameProvider isolation, split upper signal / lower road ROIs, latched red until green confirms, and required 3 consecutive clear frames before releasing stops or gap holds.",
+    outcome: "7/7 IROC acceptance scenarios PASS · 332 FPS throughput (p95 3.37 ms)",
+    fileLabel: "autocar/behavior.py",
+    href: `${REPO_LINKS.gitlabBlob}/autocar/behavior.py`,
+  },
+  {
+    code: "DECISION 02",
+    domain: "Embedded · Power Electronics",
+    title: "Safe 6 V N20 Drivetrain Control on a 3S Li-Ion Pack",
+    challenge:
+      "Driving 6 V N20 gearmotors from a 12.6 V full-charge 3S 18650 pack risks over-voltage burnout, voltage sag browning out Pi 5, and gearbox shock on reversal.",
+    solution:
+      "Enforced a hard 50% PWM ceiling (±127 at 10 kHz lgpio), offloaded 0.20 s/0.375 s slew ramping and 250 ms reverse pause to a 100 Hz MotorRamp thread, and isolated Pi 5 via a 5.1 V XL4015 buck.",
+    outcome: "0.25 s deadman watchdog · instant coast stop() · 0 Pi brownouts by design",
+    fileLabel: "autocar/hardware.py",
+    href: `${REPO_LINKS.gitlabBlob}/autocar/hardware.py`,
+  },
+  {
+    code: "DECISION 03",
+    domain: "Mechanical · Parametric CAD",
+    title: "Automated Mechanical Validation in OpenSCAD",
+    challenge:
+      "Holeless TB6612FNG breakouts are hard to mount without blocking headers, and underside zip-ties can snag on IROC's 3 mm arena seams and 2° ramps.",
+    solution:
+      "Modeled a parametric M2 edge-clamping driver retainer leaving all 16 pins open, recessed underside zip-tie grooves for 8.0 mm ground clearance, and wrote automated STL & 34-segment wire clearance tests.",
+    outcome: "35/35 digital CAD checks + 13/13 regression tests · 0 collisions > 0.45 mm",
+    fileLabel: "iroc-chassis/chassis.scad",
+    href: `${REPO_LINKS.gitlabBlob}/iroc-chassis/chassis.scad`,
+  },
+  {
+    code: "DECISION 04",
+    domain: "Software Craft · DevOps",
+    title: "Hardware-Free Testability & Multi-Arch ARM64 Deploy",
+    challenge:
+      "Embedded GPIO code typically breaks desktop tests, and GitLab SaaS amd64 runners produced images incompatible with the production ARM64 Docker + Caddy host.",
+    solution:
+      "Lazy-loaded GPIO adapters behind deterministic hardware doubles so all 31 unit tests run on any OS; configured multi-stage BUILDPLATFORM Docker + buildx TLS context for native amd64/arm64 deploys.",
+    outcome: "31/31 portable unit tests · automated zero-port Caddy HTTPS pipeline",
+    fileLabel: ".gitlab-ci.yml",
+    href: `${REPO_LINKS.gitlabBlob}/.gitlab-ci.yml`,
+  },
 ]
 
 export interface DemoVideoOption {
@@ -288,7 +481,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     tag: "Vision & Control",
     title: "Real-Time OpenCV Diagnostic Lab",
     description: "Metric 3×3 m arena projection, asymmetric signal/road ROI split, rectified bird-view lane-center fit, behavior tree selector, and live PWM.",
-    metric: "332 FPS · p95 3.29 ms",
+    metric: "332 FPS · p95 3.37 ms",
     src: "./media/cad/viewport.png",
   },
 ]

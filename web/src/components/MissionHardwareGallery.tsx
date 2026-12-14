@@ -53,7 +53,7 @@ export function MissionHardwareGallery({
     <section id="gallery" className="aa-sec aa-pad" style={{ borderTop: "1px solid var(--aa-line)" }}>
       <div className="aa-in">
         <div className="aa-meta aa-mono">
-          <span>03 / ISSUE-NUMBERED ARCHIVE</span>
+          <span>04 / ISSUE-NUMBERED ARCHIVE</span>
           <span>MISSIONS · HARDWARE · OPENSCAD v009</span>
           <span>CLICK ANY FRAME TO INSPECT</span>
         </div>

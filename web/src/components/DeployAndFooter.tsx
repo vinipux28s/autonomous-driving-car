@@ -1,6 +1,6 @@
 import * as React from "react"
-import { Check, Copy, Cpu, Layers, Terminal } from "lucide-react"
-import type { PosterPalette } from "../data/projectData"
+import { ArrowUpRight, Check, Code2, Copy, Cpu, FileCheck2, GitBranch, Layers, Terminal } from "lucide-react"
+import { REPO_LINKS, type PosterPalette } from "../data/projectData"
 import { BubbleCanvas, LogoMark } from "./BubbleCanvas"
 
 type DeployTab = "sim" | "pi5" | "verify"
@@ -10,6 +10,7 @@ const COMMANDS: Record<DeployTab, { label: string; badge: string; lines: string[
     label: "Desktop Simulator",
     badge: "Python 3.10+ · NumPy · OpenCV",
     lines: [
+      "git clone https://gitlab.com/vinipux28/autonomous-car.git && cd autonomous-car",
       "python -m pip install -e .",
       "python -m autocar                       # 60 FPS interactive control lab",
       "python -m autocar --scenario red        # Crosswalk + traffic light",
@@ -49,6 +50,13 @@ const PRINT_FILES = [
   { file: "camera_mast.stl + carrier", qty: "2×", note: "M3×45 horizontal pivot set to 25° downward pitch" },
 ]
 
+const AUDIT_LINKS = [
+  { label: "GitLab Repository", sub: "Full source, CAD & web", href: REPO_LINKS.gitlab, icon: "code" as const },
+  { label: "CI/CD Pipelines", sub: "Multi-arch ARM64 Docker", href: REPO_LINKS.gitlabPipelines, icon: "branch" as const },
+  { label: "Unit Test Log (31/31)", sub: "reports/pi5-tests.txt", href: `${REPO_LINKS.gitlabBlob}/reports/pi5-tests.txt`, icon: "check" as const },
+  { label: "CAD Report (35/35)", sub: "validation_report.md", href: `${REPO_LINKS.gitlabBlob}/iroc-chassis/builds/practical/latest/validation_report.md`, icon: "check" as const },
+]
+
 export function DeployAndFooter({ pal, reduced }: { pal: PosterPalette; reduced: boolean }) {
   const [tab, setTab] = React.useState<DeployTab>("sim")
   const [copied, setCopied] = React.useState(false)
@@ -72,17 +80,39 @@ export function DeployAndFooter({ pal, reduced }: { pal: PosterPalette; reduced:
       <section id="deploy" className="aa-sec aa-pad" style={{ borderTop: "1px solid var(--aa-line)" }}>
         <div className="aa-in">
           <div className="aa-meta aa-mono">
-            <span>05 / BUILD &amp; DEPLOY</span>
+            <span>06 / BUILD, VERIFY &amp; SOURCE</span>
             <span>LOCAL PYTHON STACK · PRINT-READY OPENSCAD v009</span>
             <span>ZERO CLOUD DEPENDENCIES</span>
           </div>
 
-          <h2 className="aa-h2">Run the stack. Print the chassis.</h2>
+          <h2 className="aa-h2">Audit the code. Run the stack.</h2>
           <p className="aa-lede">
-            Everything in the repository is reproducible offline — launch the 60 FPS control lab on any
-            desktop, deploy directly to Raspberry Pi 5 over CSI + <code>lgpio</code>, or slice the 8 watertight
-            PETG STL files.
+            Everything in this case study is reproducible offline — inspect the source, CI/CD pipelines,
+            and raw test reports directly, launch the 60 FPS control lab on any desktop, or slice the 8
+            watertight PETG STL files.
           </p>
+
+          {/* Direct Recruiter / Reviewer Audit Strip */}
+          <div className="aa-audit-grid">
+            {AUDIT_LINKS.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                target="_blank"
+                rel="noreferrer"
+                className="aa-audit-card"
+              >
+                <div className="aa-audit-top">
+                  {item.icon === "code" && <Code2 size={16} style={{ color: "var(--aa-blue)" }} />}
+                  {item.icon === "branch" && <GitBranch size={16} style={{ color: "var(--aa-blue)" }} />}
+                  {item.icon === "check" && <FileCheck2 size={16} style={{ color: "var(--aa-blue)" }} />}
+                  <ArrowUpRight size={15} className="aa-audit-arrow" />
+                </div>
+                <div className="aa-audit-title">{item.label}</div>
+                <div className="aa-mono" style={{ color: "var(--aa-muted)" }}>{item.sub}</div>
+              </a>
+            ))}
+          </div>
 
           <div className="aa-deploy-grid">
             {/* Interactive CLI Quickstart */}
@@ -176,16 +206,23 @@ export function DeployAndFooter({ pal, reduced }: { pal: PosterPalette; reduced:
 
         <div className="aa-in">
           <div className="aa-footer-bar">
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <LogoMark size={26} reduced={reduced} />
               <span style={{ fontWeight: 800 }}>AUTOCAR. #009</span>
               <span className="aa-mono" style={{ color: "var(--aa-muted)" }}>
                 · IROC VIENNA 2026/27 · PALETTE: {pal.name}
               </span>
             </div>
-            <div className="aa-mono" style={{ display: "flex", flexWrap: "wrap", gap: 18, color: "var(--aa-muted)" }}>
+            <div className="aa-mono" style={{ display: "flex", flexWrap: "wrap", gap: 16, color: "var(--aa-muted)" }}>
+              <a href={REPO_LINKS.gitlab} target="_blank" rel="noreferrer" style={{ color: "var(--aa-blue)", fontWeight: 700 }}>
+                GitLab ↗
+              </a>
+              <a href={REPO_LINKS.github} target="_blank" rel="noreferrer">
+                GitHub ↗
+              </a>
               <a href="#top">Top ↑</a>
               <a href="#demo">Demo</a>
+              <a href="#architecture">Architecture</a>
               <a href="#gallery">Gallery</a>
               <a href="#telemetry">Telemetry</a>
               <a href="#deploy">Deploy</a>

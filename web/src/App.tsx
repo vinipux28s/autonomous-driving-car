@@ -3,6 +3,7 @@ import { GALLERY_ITEMS, PALETTES, type GalleryItem, type PaletteName } from "./d
 import { useReducedMotion } from "./components/BubbleCanvas"
 import { PosterHeader, PosterHero } from "./components/PosterHero"
 import { DemoTheater } from "./components/DemoTheater"
+import { EngineeringDeepDive } from "./components/EngineeringDeepDive"
 import { MissionHardwareGallery } from "./components/MissionHardwareGallery"
 import { TelemetryAndSpecs } from "./components/TelemetryAndSpecs"
 import { DeployAndFooter } from "./components/DeployAndFooter"
@@ -41,6 +42,7 @@ export default function App() {
             onOpenHeroPhoto={() => setLightboxItem(GALLERY_ITEMS.find((i) => i.code === "#06") ?? GALLERY_ITEMS[0])}
           />
           <DemoTheater />
+          <EngineeringDeepDive />
           <MissionHardwareGallery
             externalLightboxItem={lightboxItem}
             onClearExternal={() => setLightboxItem(null)}
