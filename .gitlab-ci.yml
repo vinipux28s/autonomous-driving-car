@@ -1,0 +1,74 @@
+stages:
+  - package
+  - deploy
+
+package:
+  stage: package
+  image: docker:27
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE/web:main" .
+    - docker push "$CI_REGISTRY_IMAGE/web:main"
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+  needs:
+    - package
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  before_script:
+    - apk add --no-cache openssh-client curl
+    - |
+      for var in SERVER_HOST SERVER_USER SSH_PRIVATE_KEY DOMAIN; do
+        eval val=\$$var
+        if [ -z "$val" ]; then
+          echo "ERROR: Missing required GitLab CI/CD variable: $var" >&2
+          exit 1
+        fi
+      done
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - |
+      if [ -f "$SSH_PRIVATE_KEY" ]; then
+        cp "$SSH_PRIVATE_KEY" ~/.ssh/id_ed25519
+      else
+        printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+      fi
+    - chmod 600 ~/.ssh/id_ed25519
+    - ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
+  script:
+    - export STACK_NAME="${CI_PROJECT_NAME}-main"
+    - export REMOTE_DIR="~/apps/${CI_PROJECT_NAME}/main"
+    - ssh "${SERVER_USER}@${SERVER_HOST}" "mkdir -p ${REMOTE_DIR}"
+    - scp deploy/docker-compose.prod.yml "${SERVER_USER}@${SERVER_HOST}:${REMOTE_DIR}/docker-compose.yml"
+    - |
+      cat <<EOF > .env.prod
+      CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}
+      STACK_NAME=${STACK_NAME}
+      DOMAIN=${DOMAIN}
+      EOF
+    - scp .env.prod "${SERVER_USER}@${SERVER_HOST}:${REMOTE_DIR}/.env"
+    - rm -f .env.prod
+    - |
+      printf '%s\n' "${CI_REGISTRY_PASSWORD}" | ssh "${SERVER_USER}@${SERVER_HOST}" \
+        "docker login '${CI_REGISTRY}' -u '${CI_REGISTRY_USER}' --password-stdin"
+    - |
+      ssh "${SERVER_USER}@${SERVER_HOST}" "
+        set -eu
+        cd ${REMOTE_DIR}
+        docker compose -p '${STACK_NAME}' pull
+        docker compose -p '${STACK_NAME}' up -d --force-recreate --wait --wait-timeout 120
+        docker compose -p '${STACK_NAME}' ps
+        docker image prune -f
+      "
+    - |
+      curl --fail --silent --show-error --output /dev/null \
+        --connect-timeout 5 --max-time 10 \
+        --retry 12 --retry-delay 5 --retry-max-time 90 --retry-all-errors \
+        "https://${DOMAIN}/"
