@@ -20,6 +20,8 @@ package:
 deploy:
   stage: deploy
   image: alpine:latest
+  variables:
+    LEGACY_DOMAIN: "autonomous-car.oleksandr-vinichenko.xyz"
   needs:
     - package
   rules:
@@ -49,10 +51,18 @@ deploy:
     - ssh "${SERVER_USER}@${SERVER_HOST}" "mkdir -p ${REMOTE_DIR}"
     - scp deploy/docker-compose.prod.yml "${SERVER_USER}@${SERVER_HOST}:${REMOTE_DIR}/docker-compose.yml"
     - |
+      if [ "${DOMAIN}" = "${LEGACY_DOMAIN}" ]; then
+        export SECONDARY_DOMAIN="autonomous-car.oleksandr-vinichenko.com"
+        export CADDY_DOMAINS="${LEGACY_DOMAIN}, ${SECONDARY_DOMAIN}"
+      else
+        export SECONDARY_DOMAIN="${LEGACY_DOMAIN}"
+        export CADDY_DOMAINS="${LEGACY_DOMAIN}, ${DOMAIN}"
+      fi
       cat <<EOF > .env.prod
       CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}
       STACK_NAME=${STACK_NAME}
       DOMAIN=${DOMAIN}
+      CADDY_DOMAINS="${CADDY_DOMAINS}"
       EOF
     - scp .env.prod "${SERVER_USER}@${SERVER_HOST}:${REMOTE_DIR}/.env"
     - rm -f .env.prod
@@ -78,4 +88,10 @@ deploy:
       curl --fail --silent --show-error --output /dev/null "https://${DOMAIN}/.well-known/ard.json"
       curl --fail --silent --show-error --output /dev/null "https://${DOMAIN}/media/photos/hero-3q-front.webp"
       curl --fail --silent --show-error --output /dev/null -r 0-1023 "https://${DOMAIN}/media/videos/ultimate-demo-showcase.mp4"
-      echo "Production verification PASSED for https://${DOMAIN}/ (HTML, robots.txt, llms.txt, ard.json, WebP, MP4 byte-range)"
+      if [ -n "${SECONDARY_DOMAIN:-}" ] && [ "${SECONDARY_DOMAIN}" != "${DOMAIN}" ]; then
+        curl --fail --silent --show-error --output /dev/null \
+          --connect-timeout 5 --max-time 10 \
+          --retry 12 --retry-delay 5 --retry-max-time 90 --retry-all-errors \
+          "https://${SECONDARY_DOMAIN}/"
+      fi
+      echo "Production verification PASSED for https://${DOMAIN}/ and https://${SECONDARY_DOMAIN}/ (HTML, robots.txt, llms.txt, ard.json, WebP, MP4 byte-range)"

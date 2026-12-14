@@ -12,12 +12,12 @@
 
 ## Interactive Showcase Sections
 
-- [Live Case Study](https://autonomous-car.oleksandr-vinichenko.xyz/): Interactive bubble-poster showcase with demo theater, architecture pipeline, mission archive, and telemetry explorer
-- [Ultimate Demo Theater](https://autonomous-car.oleksandr-vinichenko.xyz/#demo): Faststart handheld floor footage with live OpenCV HUD, raw phone cut, and 60 FPS simulator capture
-- [System Architecture & Tradeoffs](https://autonomous-car.oleksandr-vinichenko.xyz/#architecture): 6-stage deterministic autonomy pipeline and 4 engineering decision case studies
-- [Mission & Hardware Archive](https://autonomous-car.oleksandr-vinichenko.xyz/#gallery): 12-frame filterable gallery covering IROC missions, assembled v009 hardware, and OpenSCAD views
-- [Live Telemetry & Blueprints](https://autonomous-car.oleksandr-vinichenko.xyz/#telemetry): Scrubbable PWM/offset/latency telemetry charts, wiring SVG, envelope SVG, BOM, and GPIO map
-- [Build, Verify & Source](https://autonomous-car.oleksandr-vinichenko.xyz/#deploy): Offline CLI quickstart, 8-STL PETG print package, and raw audit links
+- [Live Case Study](https://autonomous-car.oleksandr-vinichenko.com/): Interactive bubble-poster showcase with demo theater, architecture pipeline, mission archive, and telemetry explorer
+- [Ultimate Demo Theater](https://autonomous-car.oleksandr-vinichenko.com/#demo): Faststart handheld floor footage with live OpenCV HUD, raw phone cut, and 60 FPS simulator capture
+- [System Architecture & Tradeoffs](https://autonomous-car.oleksandr-vinichenko.com/#architecture): 6-stage deterministic autonomy pipeline and 4 engineering decision case studies
+- [Mission & Hardware Archive](https://autonomous-car.oleksandr-vinichenko.com/#gallery): 12-frame filterable gallery covering IROC missions, assembled v009 hardware, and OpenSCAD views
+- [Live Telemetry & Blueprints](https://autonomous-car.oleksandr-vinichenko.com/#telemetry): Scrubbable PWM/offset/latency telemetry charts, wiring SVG, envelope SVG, BOM, and GPIO map
+- [Build, Verify & Source](https://autonomous-car.oleksandr-vinichenko.com/#deploy): Offline CLI quickstart, 8-STL PETG print package, and raw audit links
 
 ## Source Code & Audit Artifacts
 

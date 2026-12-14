@@ -1,10 +1,10 @@
 {
   "entries": [
     {
-      "identifier": "urn:air:autonomous-car.oleksandr-vinichenko.xyz:autocar:case-study",
+      "identifier": "urn:air:autonomous-car.oleksandr-vinichenko.com:autocar:case-study",
       "displayName": "AUTOCAR #009 — IROC Vienna Autonomous Driving Case Study",
       "type": "application/agent-skills+md",
-      "url": "https://autonomous-car.oleksandr-vinichenko.xyz/llms.txt",
+      "url": "https://autonomous-car.oleksandr-vinichenko.com/llms.txt",
       "description": "Engineering documentation, verified metrics, architecture modules, and audit links for the AUTOCAR #009 autonomous robot built for IROC Vienna 2026/27.",
       "representativeQueries": [
         "How does AUTOCAR #009 detect red traffic lights, blockbars, and LEGO pedestrians?",
