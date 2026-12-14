@@ -8,4 +8,6 @@ artifacts/
 web/node_modules/
 web/dist/
 *.tmp.avi
+.fuse_hidden*
+web/tsconfig.tsbuildinfo
 docs/showcase/i2v-kit/clips/_archived_*.mp4
