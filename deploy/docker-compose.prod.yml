@@ -12,7 +12,7 @@ services:
         max-file: "3"
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/ || exit 1"]
-      interval: 5s
+      interval: 15s
       timeout: 3s
       retries: 3
       start_period: 10s
@@ -20,7 +20,7 @@ services:
       caddy: ${CADDY_DOMAINS:-${DOMAIN}}
       caddy.reverse_proxy: "{{upstreams 3000}}"
       caddy.reverse_proxy.health_uri: /
-      caddy.reverse_proxy.health_interval: 5s
+      caddy.reverse_proxy.health_interval: 15s
       caddy.reverse_proxy.health_timeout: 3s
 
 networks:
