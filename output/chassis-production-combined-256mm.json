@@ -1,0 +1,151 @@
+{
+  "format": "ASCII STL (retains precision after bed placement)",
+  "source_build": "v010",
+  "part_count": 11,
+  "checks": {
+    "connected_pieces": 11,
+    "watertight": true,
+    "positive_volume": true,
+    "consistent_winding": true,
+    "within_bounds": true,
+    "extents_xyz_mm": [
+      247.0,
+      245.0,
+      18.649999618530273
+    ],
+    "bounds_xyz_mm": [
+      [
+        -123.5,
+        -123.5,
+        0.0
+      ],
+      [
+        123.5,
+        121.5,
+        18.649999618530273
+      ]
+    ],
+    "volume_mm3": 164136.86268238624
+  },
+  "footprint_xy_mm": [
+    247.0,
+    245.0
+  ],
+  "bed_bounds_xyz_mm": [
+    [
+      4.5,
+      4.5,
+      0.0
+    ],
+    [
+      251.5,
+      249.5,
+      18.649999618530273
+    ]
+  ],
+  "minimum_part_bounding_box_gap_mm": 3.0,
+  "minimum_bed_edge_margin_mm": 4.5,
+  "volume_difference_mm3": 2.9103830456733704e-11,
+  "sha256": "8061f2d0e92b55fd5384b71331d9c501a3499c44d6e1f5aec530677f11eeaa36",
+  "parts": [
+    {
+      "file": "output/chassis-wired-prototype/print/bottom_plate.stl",
+      "position_min_xy_mm": [
+        4.5,
+        4.5
+      ],
+      "rotation_z_degrees": 0,
+      "sha256": "912e9c98208da2e072725fbd6319f48608d4c00b779ed26cfebf9219fc3b58f1"
+    },
+    {
+      "file": "output/chassis-wired-prototype/print/top_plate.stl",
+      "position_min_xy_mm": [
+        115.5,
+        4.5
+      ],
+      "rotation_z_degrees": 0,
+      "sha256": "cbe4f4ef26c64e3fd8e7880466326cda0a8de39017db308a6ee9be9abfff8111"
+    },
+    {
+      "file": "output/chassis-wired-prototype/print/buck_carrier.stl",
+      "position_min_xy_mm": [
+        4.5,
+        183.5
+      ],
+      "rotation_z_degrees": 0,
+      "sha256": "048e39e7030e4662212c57f1a75e1af2a569d2df7d133c8b6c31addafdfcb341"
+    },
+    {
+      "file": "output/chassis-wired-prototype/print/camera_mast.stl",
+      "position_min_xy_mm": [
+        93.5,
+        183.5
+      ],
+      "rotation_z_degrees": 0,
+      "sha256": "6f98a4a615aab97f4f2a8cb09afd33114aabf2150ea96def5a5b081f17860cda"
+    },
+    {
+      "file": "output/chassis-wired-prototype/print/driver_carrier.stl",
+      "position_min_xy_mm": [
+        200.5,
+        183.5
+      ],
+      "rotation_z_degrees": 90,
+      "sha256": "9ddf40aa6483223a4e14dc6b4bc1006e7c265c52cb44b7594c6ec1d75a2852aa"
+    },
+    {
+      "file": "output/chassis-wired-prototype/print/camera_carrier.stl",
+      "position_min_xy_mm": [
+        200.5,
+        218.5
+      ],
+      "rotation_z_degrees": 90,
+      "sha256": "2ccf12d352f861bdb1f7db2ac44697c11565b676c8b0d3b16de66c1f2727a532"
+    },
+    {
+      "file": "output/chassis-wired-prototype/print/driver_retainer.stl",
+      "position_min_xy_mm": [
+        223.5,
+        4.5
+      ],
+      "rotation_z_degrees": 0,
+      "sha256": "b275f6278e3f406ac394a5c58428ce631176a31b6ec4c2d39e3db254a00d005e"
+    },
+    {
+      "file": "output/chassis-wired-prototype/print/motor_fit_cap.stl",
+      "position_min_xy_mm": [
+        243.5,
+        41.5
+      ],
+      "rotation_z_degrees": 0,
+      "sha256": "5e6068d2277bd8f4666125c55aa8ad4f70be26814ddf913bf42cb62da1b3224d"
+    },
+    {
+      "file": "output/chassis-wired-prototype/print/motor_fit_cap.stl",
+      "position_min_xy_mm": [
+        243.5,
+        77.5
+      ],
+      "rotation_z_degrees": 0,
+      "sha256": "5e6068d2277bd8f4666125c55aa8ad4f70be26814ddf913bf42cb62da1b3224d"
+    },
+    {
+      "file": "output/chassis-wired-prototype/print/motor_fit_cap.stl",
+      "position_min_xy_mm": [
+        243.5,
+        113.5
+      ],
+      "rotation_z_degrees": 0,
+      "sha256": "5e6068d2277bd8f4666125c55aa8ad4f70be26814ddf913bf42cb62da1b3224d"
+    },
+    {
+      "file": "output/chassis-wired-prototype/print/motor_fit_cap.stl",
+      "position_min_xy_mm": [
+        243.5,
+        149.5
+      ],
+      "rotation_z_degrees": 0,
+      "sha256": "5e6068d2277bd8f4666125c55aa8ad4f70be26814ddf913bf42cb62da1b3224d"
+    }
+  ]
+}
